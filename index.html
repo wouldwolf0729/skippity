@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fdf3e3;--panel:#fffdf7;--panel2:#fdeed3;--ink:#3a2410;--muted:#8a6a4a;--line:#ecd3ac;
+:root{--bg:#fdf3e3;--panel:#fffdf7;--panel2:#fdeed3;--ink:#3a2410;--muted:#654321;--line:#ecd3ac;
 --main:#c2185b;--main-d:#8e0e42;--teal:#00897b;--gold:#b8860b;--gold-soft:#f7e7b8;--soft:#fdeeda;
 --red:#c62828;--green:#2e7d32;--shadow:0 2px 12px rgba(120,60,10,.16);--sticky:rgba(255,253,247,.97);
 --board:#7a4a21;--board2:#96602e;--hole:#5d3717}
@@ -65,12 +65,71 @@ border-radius:12px;padding:9px 5px;font-weight:700;min-height:46px}
 .code-input{text-transform:uppercase;letter-spacing:.35em;font-weight:900;text-align:center;font-size:1.3rem}
 details.rules summary{font-weight:900;font-size:1.1rem;cursor:pointer;padding:6px 0;font-family:"Noto Serif TC",serif}
 details.rules ul{margin:8px 0 4px;padding-left:1.25em;line-height:1.75}details.rules li{margin:6px 0}
-.actionbar{position:sticky;top:0;z-index:60;background:var(--sticky);border:1px solid var(--line);
-border-radius:16px;box-shadow:var(--shadow);padding:12px 16px;margin-top:6px;backdrop-filter:blur(6px)}
-.roomline{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:.9rem;font-weight:700}
-.roomcode{font-size:1.3rem;letter-spacing:.3em;color:var(--main);font-weight:900}
-.phase{font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.22rem;margin-top:4px}
-.instr{line-height:1.65;margin-top:3px}.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.actionbar{position:sticky;top:46px;z-index:60;color:#fff7ea;border:1px solid #2b1408;
+border-radius:16px;box-shadow:var(--shadow);padding:12px 16px;margin-top:6px;
+background:linear-gradient(120deg,#2b1408 0%,#4a2408 55%,#5d1a3a 100%)}
+.roomline{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:#f3e5f5;font-size:.9rem;font-weight:700}
+.roomcode{font-size:1.3rem;letter-spacing:.3em;color:#ffd54f;font-weight:900}
+.actionbar .mini-btn{background:rgba(255,255,255,.12);color:#fff7ea;border-color:rgba(255,255,255,.55)}
+.phase{font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.3rem;margin-top:4px;color:#ffd54f}
+.instr{line-height:1.65;margin-top:3px}
+.actionbar .instr{color:#fff7ea}
+.table-grid{display:grid;grid-template-columns:258px minmax(0,1fr) 238px;gap:14px;align-items:start;
+margin-top:14px;padding:16px;border-radius:20px;box-shadow:var(--shadow);
+background:radial-gradient(circle at 50% 0%,rgba(255,213,79,.5),rgba(255,213,79,0) 55%),
+linear-gradient(160deg,#f9a825,#ef6c00 70%,#d84315)}
+@media(prefers-color-scheme:dark){.table-grid{background:radial-gradient(circle at 50% 0%,rgba(255,213,79,.22),rgba(255,213,79,0) 55%),linear-gradient(160deg,#6d3b08,#4a2408 70%,#33160a)}}
+.players-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.prow{background:rgba(255,253,247,.94);color:#3a2410;border-radius:16px;padding:10px 12px;
+box-shadow:0 2px 8px rgba(60,25,0,.25)}
+@media(prefers-color-scheme:dark){.prow{background:rgba(46,29,14,.95);color:#f7e8d2}}
+.prow.me{background:#2b1408;color:#fff7ea}.prow.me .nm{color:#ffd54f}.prow.turn{outline:3.5px solid #ffd54f}
+.prow .head{display:flex;align-items:center;gap:8px}
+.avatar{width:44px;height:44px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+color:#fff;font-weight:900;font-size:1.15rem;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.scorepill{background:#1c1006;color:#fff;border-radius:999px;padding:5px 13px;font-weight:900;white-space:nowrap}
+.scorepill b{color:#ffd54f}
+.roundpill{background:#1c1006;border:2px solid #ffd54f;color:#fff;border-radius:12px;padding:4px 12px;font-weight:900}
+.roundpill b{color:#ffd54f;font-size:1.15rem}
+.prow .nm{font-weight:900;margin-top:7px}
+.prow .meta{font-size:.82rem;opacity:.82;line-height:1.5}
+.prow .chips{margin-top:7px}
+.prow .chip{padding:2px 8px 2px 4px;font-size:.82rem}
+.center-col{min-width:0;display:flex;flex-direction:column;align-items:center;gap:12px}
+.bubble{background:#1c1006;color:#fff7ea;border:2px solid rgba(255,255,255,.65);border-radius:999px;padding:10px 20px;font-weight:900;
+text-align:center;box-shadow:0 3px 10px rgba(60,25,0,.3);line-height:1.55;max-width:100%}
+.center-col .boardwrap{margin-top:0;width:100%}
+.center-col .board{width:min(100%,560px)}
+.actions-col{display:flex;flex-direction:column;gap:12px;position:sticky;top:150px}
+.bigpill{display:flex;gap:11px;align-items:center;text-align:left;width:100%;border-radius:999px;
+border:3px solid #ffd54f;background:#fff8ec;color:#3a2410;padding:13px 18px;box-shadow:0 3px 10px rgba(60,25,0,.3)}
+.bigpill .ic{width:40px;height:40px;border-radius:12px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+background:#6a1b9a;color:#fff;font-weight:900;font-size:1.05rem}
+.bigpill .tt{font-weight:900;font-size:1.08rem;line-height:1.3}
+.bigpill .dd{font-size:.82rem;opacity:.8;line-height:1.45}
+.bigpill.primary{background:#ffd54f;border-color:#fff}
+.bigpill:disabled{opacity:.75;cursor:default}
+.own-zone{margin-top:14px;border-radius:20px;padding:16px;color:#fff7ea;box-shadow:var(--shadow);
+background:linear-gradient(160deg,#4a2408,#2b1408)}
+.own-zone h2{font-size:1.15rem;text-align:center;color:#ffd54f}
+.own-zone .hint{text-align:center;color:#f3e5f5;margin:7px 0 13px;line-height:1.6}
+.own-tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:11px}
+.own-tile{border:3px solid rgba(255,255,255,.85);border-radius:16px;padding:13px 6px 11px;color:#fff;
+font-weight:900;text-align:center;box-shadow:0 3px 9px rgba(0,0,0,.35)}
+.own-tile .big{font-size:1.7rem;line-height:1.15;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.own-tile.scarce{border-color:#ffd54f;box-shadow:0 0 0 3px #ffd54f,0 3px 9px rgba(0,0,0,.35)}
+@media(max-width:980px){.table-grid{grid-template-columns:1fr;padding:12px}
+.players-col{display:grid;grid-template-columns:1fr 1fr;order:2}
+.center-col{order:1}
+.actions-col{order:3;position:sticky;top:auto;flex-direction:row;flex-wrap:wrap;
+bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px);z-index:70}
+.actions-col .bigpill{flex:1 1 150px;padding:10px 14px}
+.actions-col .bigpill .dd{display:none}
+.actions-col .bigpill .ic{width:34px;height:34px}}
+@media(max-width:560px){.prow{padding:8px 9px}.prow .chip{font-size:.74rem;padding:2px 6px 2px 3px}
+.prow .chip i{width:13px;height:13px}.prow .meta{font-size:.76rem}
+.scorepill{padding:4px 9px;font-size:.88rem}
+.own-tiles{gap:7px}.own-tile .big{font-size:1.3rem}.avatar{width:36px;height:36px;font-size:1rem}}.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .countdown{font-size:1.25rem;font-weight:900;color:var(--main);text-align:center;background:var(--soft);
 border-radius:12px;padding:13px;margin-bottom:12px}
 .step-tag{display:inline-block;background:var(--main);color:#fff;border-radius:8px;font-size:.8rem;
@@ -103,7 +162,7 @@ background:var(--soft);border:1.5px solid var(--line)}
 .event.pop{animation:pop .45s ease}
 @media(prefers-reduced-motion:reduce){.event.pop{animation:none}}
 .boardwrap{display:flex;justify-content:center;margin-top:14px}
-.board{width:min(94vw,580px);aspect-ratio:1;display:grid;grid-template-columns:repeat(10,1fr);
+.board{width:min(100%,600px);aspect-ratio:1;display:grid;grid-template-columns:repeat(10,1fr);
 grid-template-rows:repeat(10,1fr);gap:2.2%;padding:3.2%;border-radius:20px;position:relative;
 background:linear-gradient(160deg,var(--board2),var(--board) 70%);
 box-shadow:var(--shadow),inset 0 2px 0 rgba(255,255,255,.25)}
@@ -156,15 +215,35 @@ border-radius:14px;margin-top:9px;background:var(--panel2)}
 .dialog{background:var(--panel);color:var(--ink);border-radius:18px;padding:22px;max-width:420px;width:100%;box-shadow:var(--shadow)}
 .dialog h3{font-size:1.25rem;margin-bottom:8px}.dialog p{line-height:1.7;color:var(--muted)}
 .dialog .row{margin-top:16px;justify-content:flex-end}
+.top-actions{position:fixed;top:max(env(safe-area-inset-top,0px),8px);right:max(env(safe-area-inset-right,0px),8px);z-index:90;display:flex;gap:6px}
+.top-actions button{min-height:32px;padding:4px 11px;font-size:.8rem;border-radius:999px;border:1.5px solid var(--red);
+background:var(--panel);color:var(--red);font-weight:900;box-shadow:var(--shadow)}
+.top-actions button.abort{border-color:var(--gold);color:var(--ink);background:var(--gold-soft)}
+.top-spacer{height:34px}
+.mini-btn{min-height:32px;padding:3px 10px;font-size:.8rem;border-radius:999px;border:1.5px solid var(--main);
+background:var(--panel);color:var(--main-d);font-weight:900}
+.toast{position:fixed;left:50%;transform:translateX(-50%);z-index:120;background:var(--ink);color:var(--bg);
+border-radius:999px;padding:10px 18px;font-weight:900;box-shadow:var(--shadow);max-width:92vw;text-align:center;
+bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 18px)}
+.toast[hidden]{display:none}
+.recovery{margin-top:6px;border-radius:14px;padding:12px 15px;font-weight:900;line-height:1.6;
+background:var(--gold-soft);color:var(--ink);border:1.5px solid var(--gold)}
+button.chip{cursor:pointer;color:var(--ink)}
+@media(max-width:640px){.wrap{padding:8px 8px 40px}.card{padding:12px;border-radius:14px}
+.actionbar{padding:10px 12px}.phase{font-size:1.08rem}.roomcode{font-size:1.1rem;letter-spacing:.22em}
+.board{width:100%}.pgrid{grid-template-columns:1fr}.btn.big{padding:11px 16px;font-size:1rem}
+.controls .btn{flex:1 1 auto}.seg button{min-width:44px}}
+@media(min-width:1024px){.board{width:min(640px,100%)}.wrap{max-width:1180px}}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
+<div class="toast" id="toast" hidden></div>
 <div class="overlay" id="confirmOverlay" hidden>
   <div class="dialog" role="alertdialog" aria-labelledby="confirmTitle">
     <h3 id="confirmTitle"></h3><p id="confirmText"></p>
     <div class="row">
-      <button type="button" class="btn" onclick="uiConfirmCancel()">取消</button>
+      <button type="button" class="btn" id="confirmCancel" onclick="uiConfirmCancel()">取消</button>
       <button type="button" class="btn primary" id="confirmOk" onclick="uiConfirmOk()">確定</button>
     </div>
   </div>
@@ -187,6 +266,15 @@ function diffInfo(id){
   for(var i=0;i<BOT_DIFFICULTIES.length;i++)if(BOT_DIFFICULTIES[i].id===id)return BOT_DIFFICULTIES[i];
   return BOT_DIFFICULTIES[1];}
 function diffLabel(id){return diffInfo(id).label;}
+var BOT_SPEEDS=[
+ {id:"slow",label:"慢",factor:2,desc:"機器人每跳間隔約 2 倍，適合慢慢看棋。"},
+ {id:"medium",label:"中",factor:1,desc:"原本的機器人速度。"},
+ {id:"fast",label:"快",factor:0.4,desc:"機器人快速連跳，間隔約 0.4 倍。"}];
+function speedInfo(id){
+  for(var i=0;i<BOT_SPEEDS.length;i++)if(BOT_SPEEDS[i].id===id)return BOT_SPEEDS[i];
+  return BOT_SPEEDS[1];}
+function speedLabel(id){return speedInfo(id).label;}
+function speedFactor(){return host?speedInfo(host.settings.botSpeed).factor:1;}
 var SEAT_COLORS=["#c2185b","#00897b","#6a1b9a","#ef6c00"];
 var PEER_PREFIX="tiao-tiao-qi-";
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -366,10 +454,13 @@ function botChoosePath(board,collected,difficulty,chainPos,oppCollected){
   return best?best.path:null;}
 
 var client={mode:null,myName:"",code:"",peer:null,hostConn:null,conns:{},mySeatId:null,
-  view:null,error:"",joining:false,solo:false,seenMoveId:0,
-  home:{count:4,name:"",joinName:"",code:"",difficulty:"medium"},
+  view:null,error:"",joining:false,solo:false,seenMoveId:0,snapshot:null,hostSeatId:null,
+  recovery:null,notice:"",
+  home:{count:4,name:"",joinName:"",code:"",difficulty:"medium",botSpeed:"medium"},
   ui:{sel:null,key:""}};
-var host=null,botTimer=null,countdownTimer=null,botToken=0,eventSeq=0,moveSeq=0,confirmCb=null;
+try{var _roomParam=new URLSearchParams(location.search).get("room");
+  if(_roomParam)client.home.code=String(_roomParam).trim().toUpperCase().slice(0,4);}catch(e){}
+var host=null,botTimer=null,countdownTimer=null,heartbeatTimer=null,toastTimer=null,botToken=0,eventSeq=0,moveSeq=0,confirmCb=null;
 function log(G,msg){G.log.unshift(msg);if(G.log.length>110)G.log.length=110;}
 function playerById(G,id){for(var i=0;i<G.players.length;i++)if(G.players[i].seatId===id)return G.players[i];return null;}
 function humans(G){return G.players.filter(function(p){return !p.isBot;});}
@@ -379,12 +470,12 @@ function currentPlayer(G){return G.players[G.turnIdx]||null;}
 
 /* ---------- 房主端：房間與連線 ---------- */
 function newHostState(settings){
-  return {phase:"lobby",step:"settings",settings:settings,players:[],
+  return {phase:"lobby",step:"settings",settings:settings,players:[],hostSeatId:null,nextSeq:2,
     board:[],turnIdx:0,turnCount:0,chain:null,lastMove:null,lastEvent:null,
     winners:null,countdown:null,botPlan:null,log:[]};}
-function makePlayer(seatId,name,isBot){
+function makePlayer(seatId,name,isBot,joinSeq){
   return {seatId:seatId,name:name,isBot:!!isBot,connected:!isBot,ready:!!isBot,
-    collected:[0,0,0,0,0]};}
+    joinSeq:joinSeq||999,collected:[0,0,0,0,0]};}
 function normalizeSettings(G,s){
   s.playerCount=clamp(Math.round(s.playerCount)||4,2,4);
   if(G)s.playerCount=clamp(Math.max(s.playerCount,humans(G).length),2,4);
@@ -392,19 +483,33 @@ function normalizeSettings(G,s){
   if(G)maxBots=Math.min(maxBots,s.playerCount-humans(G).length);
   s.botCount=clamp(Math.round(s.botCount)||0,0,Math.max(0,maxBots));
   s.botDifficulty=diffInfo(s.botDifficulty).id;
+  s.botSpeed=speedInfo(s.botSpeed).id;
   return s;}
 function hostCreateRoom(name,settings,solo){
   client.mode="host";client.myName=name;client.error="";client.solo=!!solo;
   host=newHostState(normalizeSettings(null,settings));
-  host.players.push(makePlayer("s1",name,false));
+  host.hostSeatId="s1";client.hostSeatId="s1";client.snapshot=null;client.recovery=null;
+  host.players.push(makePlayer("s1",name,false,1));
   client.mySeatId="s1";log(host,name+" 建立了房間。");
+  if(!solo)startHostHeartbeat();
   if(solo){client.code="單人";startGame();}
   else{client.view=viewFor(client.mySeatId);tryOpenPeer(0);render();}}
+function snapshotData(){
+  if(!host)return null;
+  return {G:JSON.parse(JSON.stringify(host)),hostSeatId:host.hostSeatId,code:client.code};}
+function startHostHeartbeat(){
+  if(heartbeatTimer)clearInterval(heartbeatTimer);
+  heartbeatTimer=setInterval(function(){
+    if(client.mode!=="host"||!host||client.solo)return;
+    var snap=snapshotData();
+    Object.keys(client.conns).forEach(function(seatId){
+      try{client.conns[seatId].send({t:"snapshot",snapshot:snap});}catch(e){}});
+  },15000);}
 function tryOpenPeer(attempt){
-  if(typeof Peer==="undefined"){client.error="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
   var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789",code="";
   for(var i=0;i<4;i++)code+=chars[Math.floor(Math.random()*chars.length)];
   client.code=code;
+  if(typeof Peer==="undefined"){client.error="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
   var peer=new Peer(PEER_PREFIX+code.toLowerCase());client.peer=peer;
   peer.on("open",function(){render();});
   peer.on("connection",function(conn){hostOnConnection(conn);});
@@ -417,12 +522,20 @@ function hostOnConnection(conn){
   conn.on("data",function(data){
     if(!data||!host)return;
     if(data.t==="join")hostHandleJoin(conn,data);
+    else if(data.t==="sync"&&conn._seatId){
+      try{conn.send({t:"state",view:viewFor(conn._seatId),snapshot:snapshotData()});}catch(e){}}
+    else if(data.t==="leave"&&conn._seatId)hostHandleLeave(conn._seatId,conn);
     else if(data.t==="act"&&conn._seatId)hostHandleAction(conn._seatId,data.action||{});});
   conn.on("close",function(){if(conn._seatId)hostHandleDisconnect(conn._seatId,conn);});
   conn.on("error",function(){if(conn._seatId)hostHandleDisconnect(conn._seatId,conn);});}
 function hostHandleJoin(conn,data){
   var G=host,name=String(data.name||"").trim().slice(0,12)||"玩家",existing=null;
-  G.players.forEach(function(p){if(!p.isBot&&!p.connected&&p.name===name)existing=p;});
+  if(data.seatId)G.players.forEach(function(p){
+    if(!p.isBot&&p.seatId===data.seatId)existing=p;});
+  if(!existing)G.players.forEach(function(p){
+    if(!p.isBot&&!p.connected&&p.name===name)existing=p;});
+  if(!existing&&G.players.some(function(p){return !p.isBot&&p.connected&&p.name===name;})){
+    conn.send({t:"reject",msg:"房間裡已有相同名字的玩家連線中，請換一個名字。"});return;}
   if(existing){
     existing.connected=true;conn._seatId=existing.seatId;client.conns[existing.seatId]=conn;
     log(G,name+" 重新連線。");
@@ -432,9 +545,19 @@ function hostHandleJoin(conn,data){
   if(G.phase!=="lobby"){conn.send({t:"reject",msg:"對局已經開始，無法加入。請等下一局或請房主中止對局。"});return;}
   if(humans(G).length>=humanSlots(G)){conn.send({t:"reject",msg:"房間真人座位已滿（房主設定 "+humanSlots(G)+" 位真人）。"});return;}
   var seatId="s"+(G.players.length+1)+"-"+Math.floor(Math.random()*9999);
-  var p=makePlayer(seatId,name,false);G.players.push(p);
+  var p=makePlayer(seatId,name,false,G.nextSeq++);G.players.push(p);
   conn._seatId=seatId;client.conns[seatId]=conn;
   log(G,name+" 加入了房間。");resetReady(G);broadcast();}
+function hostHandleLeave(seatId,conn){
+  if(!host)return;var G=host,p=playerById(G,seatId);if(!p||p.isBot)return;
+  if(client.conns[seatId]===conn)delete client.conns[seatId];
+  if(G.phase==="lobby"){
+    G.players=G.players.filter(function(x){return x.seatId!==seatId;});
+    log(G,p.name+" 離開了房間。");resetReady(G);broadcast();}
+  else{
+    p.connected=false;
+    log(G,p.name+" 離開對局，由機器人託管（可用相同名字重新加入）。");
+    broadcast();scheduleBots();}}
 function hostHandleDisconnect(seatId,conn){
   if(!host)return;var p=playerById(host,seatId);if(!p)return;
   if(client.conns[seatId]&&client.conns[seatId]!==conn)return;
@@ -455,12 +578,12 @@ function viewFor(seatId){
     chain:G.chain?{seatId:G.chain.seatId,pos:G.chain.pos,
       captured:G.chain.captured.slice(),path:G.chain.path.slice()}:null,
     lastMove:G.lastMove,lastEvent:G.lastEvent,winners:G.winners,
-    countdown:G.countdown,log:G.log,mySeatId:seatId};}
+    countdown:G.countdown,log:G.log,mySeatId:seatId,hostSeatId:G.hostSeatId};}
 function broadcast(){
   if(!host)return;
   client.view=viewFor(client.mySeatId);
   Object.keys(client.conns).forEach(function(seatId){
-    try{client.conns[seatId].send({t:"state",view:viewFor(seatId)});}catch(e){}});
+    try{client.conns[seatId].send({t:"state",view:viewFor(seatId),snapshot:snapshotData()});}catch(e){}});
   render();}
 function cancelCountdown(){
   if(countdownTimer){clearInterval(countdownTimer);countdownTimer=null;}
@@ -486,7 +609,7 @@ function startGame(){
   var usedNames={};G.players.forEach(function(p){usedNames[p.name]=true;});
   var names=BOT_NAMES.filter(function(n){return !usedNames[n];});
   for(var i=0;i<G.settings.botCount;i++)
-    G.players.push(makePlayer("bot"+(i+1),names[i%BOT_NAMES.length]||("機器人"+(i+1)),true));
+    G.players.push(makePlayer("bot"+(i+1),names[i%BOT_NAMES.length]||("機器人"+(i+1)),true,100+i));
   shuffle(G.players);
   G.players.forEach(function(p){p.collected=[0,0,0,0,0];p.ready=true;});
   var pieces=[];
@@ -495,11 +618,13 @@ function startGame(){
   G.board=pieces;
   [44,45,54,55].forEach(function(i){G.board[i]=-1;});
   G.chain=null;G.lastMove=null;G.winners=null;G.botPlan=null;G.turnCount=1;
+  G.log=[];client.ui.sel=null;client.ui.key="";client.seenMoveId=0;
   G.turnIdx=Math.floor(Math.random()*G.players.length);
   G.phase="play";
   var first=G.players[G.turnIdx];
   G.lastEvent={id:++eventSeq,kind:"start",
-    text:"對局開始！100 顆棋子隨機擺滿棋盤，中央 4 顆已移除（不計分），場上剩 96 顆。由 "+first.name+" 先跳（起始玩家隨機），順時針輪流。機器人難度："+diffLabel(G.settings.botDifficulty)+"（全房共用）。"};
+    text:"對局開始！100 顆棋子隨機擺滿棋盤，中央 4 顆已移除（不計分），場上剩 96 顆。由 "+first.name+" 先跳（起始玩家隨機），順時針輪流。"+
+      (G.settings.botCount>0?"機器人難度："+diffLabel(G.settings.botDifficulty)+"、速度："+speedLabel(G.settings.botSpeed)+"（全房共用）。":"")};
   log(G,"對局開始，"+G.players.length+" 人，由 "+first.name+" 先跳。");
   broadcast();scheduleBots();}
 function applyJump(seatId,from,to){
@@ -557,8 +682,8 @@ function backToLobby(){
   G.phase="lobby";G.step="settings";G.board=[];G.chain=null;G.lastMove=null;
   G.winners=null;G.botPlan=null;G.lastEvent=null;
   normalizeSettings(G,G.settings);
-  resetReady(G);
-  log(G,"回到準備室。");broadcast();}
+  resetReady(G);G.log=[];client.ui.sel=null;client.ui.key="";
+  log(G,"回到準備室，上一局紀錄已清除。");broadcast();}
 function hostHandleAction(seatId,action){
   var G=host;if(!G||!action||!action.type)return;
   var me=playerById(G,seatId);if(!me)return;
@@ -583,6 +708,13 @@ function hostHandleAction(seatId,action){
       applyJump(seatId,action.from|0,action.to|0);break;
     case "endChain":
       endChain(seatId);break;
+    case "removePlayer":
+      if(!isHost||G.phase!=="lobby")return;
+      var target=playerById(G,action.seatId);
+      if(!target||target.isBot||target.connected||target.seatId===seatId)return;
+      G.players=G.players.filter(function(x){return x.seatId!==target.seatId;});
+      log(G,"房主移除了斷線玩家 "+target.name+" 的座位。");
+      normalizeSettings(G,G.settings);resetReady(G);broadcast();break;
     case "abort":
       if(!isHost)return;
       backToLobby();break;
@@ -595,7 +727,7 @@ function scheduleBots(){
   if(!botLike(cur))return;
   var token=++botToken;
   if(botTimer)clearTimeout(botTimer);
-  botTimer=setTimeout(function(){botStep(token);},host.chain?620:850);}
+  botTimer=setTimeout(function(){botStep(token);},(host.chain?620:850)*speedFactor());}
 function botStep(token){
   if(token!==botToken||!host||host.phase!=="play")return;
   var G=host,cur=currentPlayer(G);
@@ -626,7 +758,7 @@ function botStep(token){
     var t2=++botToken;
     botTimer=setTimeout(function(){
       if(t2!==botToken||!host||host.phase!=="play"||!host.chain)return;
-      endChain(cur.seatId);},620);}}
+      endChain(cur.seatId);},620*speedFactor());}}
 function botBestPathFrom(board,pos,collected){
   var b=board.slice(),candidates=[],budget={n:20000};
   function record(path){
@@ -657,37 +789,156 @@ function botBestPathFrom(board,pos,collected){
 function guestJoin(name,code){
   if(typeof Peer==="undefined"){client.error="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
   client.mode="guest";client.myName=name;client.code=code;client.error="";client.joining=true;
-  client.solo=false;
+  client.solo=false;client.recovery=null;client.snapshot=null;
   var peer=new Peer();client.peer=peer;
-  var settled=false;
-  peer.on("open",function(){
-    var conn=peer.connect(PEER_PREFIX+code.toLowerCase(),{reliable:true});
-    client.hostConn=conn;
-    conn.on("open",function(){conn.send({t:"join",name:name});});
-    conn.on("data",function(data){
-      if(!data)return;
-      if(data.t==="state"){settled=true;client.joining=false;client.view=data.view;
-        client.mySeatId=data.view.mySeatId;client.error="";render();}
-      else if(data.t==="reject"){settled=true;client.joining=false;
-        client.error=data.msg||"無法加入房間。";leaveToHome(true);render();}});
-    conn.on("close",function(){
-      if(client.mode==="guest"){
-        client.error="與房主的連線中斷。房主需保持頁面開啟；可用相同名字與房間碼重新加入。";
-        leaveToHome(true);render();}});
-    conn.on("error",function(){
-      if(!settled&&client.mode==="guest"){
-        client.error="找不到房間 "+code+"，請確認房間碼與房主頁面是否開啟。";
-        leaveToHome(true);render();}});
-  });
+  peer.on("open",function(){connectToHost(false);});
+  peer.on("disconnected",function(){try{peer.reconnect();}catch(e){}});
   peer.on("error",function(err){
     if(client.mode!=="guest")return;
+    if(client.recovery){recoveryConnectFailed();return;}
     if(err&&err.type==="peer-unavailable"){
       client.error="找不到房間 "+code+"，請確認房間碼。";}
-    else if(!settled){
+    else if(client.joining){
       client.error="連線發生問題（"+(err&&err.type||"未知")+"），請再試一次。";}
     else return;
     leaveToHome(true);render();});
   render();}
+function connectToHost(isRecovery){
+  if(client.mode!=="guest"||!client.peer)return;
+  var conn;
+  try{conn=client.peer.connect(PEER_PREFIX+client.code.toLowerCase(),{reliable:true});}
+  catch(e){if(isRecovery)recoveryConnectFailed();return;}
+  client.hostConn=conn;
+  var opened=false;
+  conn.on("open",function(){opened=true;
+    try{conn.send({t:"join",name:client.myName,seatId:client.mySeatId});}catch(e){}});
+  conn.on("data",function(data){
+    if(!data||client.mode!=="guest")return;
+    if(data.t==="state"){
+      var wasRecovery=!!client.recovery;
+      client.joining=false;client.recovery=null;client.view=data.view;
+      client.mySeatId=data.view.mySeatId;client.hostSeatId=data.view.hostSeatId;
+      if(data.snapshot)client.snapshot=data.snapshot;
+      client.error="";
+      if(wasRecovery)showToast("已重新連線，遊戲繼續");
+      render();}
+    else if(data.t==="snapshot"){if(data.snapshot)client.snapshot=data.snapshot;}
+    else if(data.t==="hostLeaving"){
+      /* 房主主動離開：保留畫面，準備接手／改連新房主 */
+      if(data.snapshot)client.snapshot=data.snapshot;
+      startRecovery(true);}
+    else if(data.t==="reject"){
+      if(client.recovery){recoveryConnectFailed();return;}
+      client.joining=false;client.error=data.msg||"無法加入房間。";
+      leaveToHome(true);render();}});
+  conn.on("close",function(){
+    if(client.mode!=="guest"||client.hostConn!==conn)return;
+    if(client.joining&&!client.view){
+      client.error="找不到房間 "+client.code+"，請確認房間碼與房主頁面是否開啟。";
+      leaveToHome(true);render();return;}
+    /* 對局中連線中斷（含切到背景太久）：不踢回首頁，自動重連或接手 */
+    startRecovery(false);});
+  conn.on("error",function(){
+    if(client.mode!=="guest"||client.hostConn!==conn)return;
+    if(client.recovery)recoveryConnectFailed();
+    else if(client.view)startRecovery(false);});
+  if(isRecovery){
+    setTimeout(function(){
+      if(client.mode==="guest"&&client.recovery&&client.hostConn===conn&&!opened)
+        recoveryConnectFailed();},4500);}}
+/* ---------- 房主斷線接手 ---------- */
+function startRecovery(hostLeaving){
+  if(client.mode!=="guest"||client.recovery)return;
+  client.recovery={stage:hostLeaving?"elect":"reconnect",attempts:0,
+    deadline:Date.now()+25000,exclude:[],timer:null,claimAttempts:0};
+  render();
+  if(hostLeaving){
+    client.recovery.timer=setTimeout(function(){electSuccessor();},700);}
+  else{
+    client.recovery.timer=setTimeout(function(){
+      if(client.mode==="guest"&&client.recovery)connectToHost(true);},600);}}
+function recoveryConnectFailed(){
+  var r=client.recovery;
+  if(client.mode!=="guest"||!r)return;
+  if(r.stage==="reconnect"){
+    /* 重連原房主失敗：房主已離線，進行接手選舉 */
+    r.stage="elect";electSuccessor();return;}
+  if(r.stage==="waitHost"){
+    if(Date.now()>r.deadline){
+      /* 等不到預定接手者，排除他重新選舉 */
+      if(r.successorSeatId)r.exclude.push(r.successorSeatId);
+      r.deadline=Date.now()+25000;electSuccessor();return;}
+    if(r.timer)clearTimeout(r.timer);
+    r.timer=setTimeout(function(){
+      if(client.mode==="guest"&&client.recovery)connectToHost(true);},2200);
+    return;}}
+function electSuccessor(){
+  var r=client.recovery;
+  if(client.mode!=="guest"||!r)return;
+  var snap=client.snapshot;
+  if(!snap||!snap.G){
+    r.stage="waitHost";r.successorSeatId=null;
+    if(r.timer)clearTimeout(r.timer);
+    r.timer=setTimeout(function(){
+      if(client.mode==="guest"&&client.recovery)connectToHost(true);},2200);
+    render();return;}
+  var candidates=snap.G.players.filter(function(pl){
+    return !pl.isBot&&pl.seatId!==snap.hostSeatId&&
+      r.exclude.indexOf(pl.seatId)<0&&(pl.connected||pl.seatId===client.mySeatId);
+  }).sort(function(a,b){return (a.joinSeq||999)-(b.joinSeq||999);});
+  var successor=candidates[0]||null;
+  if(successor&&successor.seatId===client.mySeatId){
+    r.stage="claim";r.successorSeatId=client.mySeatId;render();
+    claimHostId(0);return;}
+  r.stage="waitHost";r.successorSeatId=successor?successor.seatId:null;
+  r.successorName=successor?successor.name:"";
+  render();
+  if(r.timer)clearTimeout(r.timer);
+  r.timer=setTimeout(function(){
+    if(client.mode==="guest"&&client.recovery)connectToHost(true);},1600);}
+function claimHostId(attempt){
+  var r=client.recovery;
+  if(client.mode!=="guest"||!r||r.stage!=="claim")return;
+  r.claimAttempts=attempt;
+  try{if(client.hostConn)client.hostConn.close();}catch(e){}
+  try{if(client.peer)client.peer.destroy();}catch(e){}
+  client.hostConn=null;
+  var peer=new Peer(PEER_PREFIX+client.code.toLowerCase());
+  client.peer=peer;
+  peer.on("open",function(){
+    if(client.mode!=="guest"||!client.recovery)return;
+    becomeHost(peer);});
+  peer.on("connection",function(conn){
+    if(client.mode==="host")hostOnConnection(conn);});
+  peer.on("disconnected",function(){try{peer.reconnect();}catch(e){}});
+  peer.on("error",function(err){
+    if(client.mode!=="guest"||!client.recovery)return;
+    if(attempt<16){
+      setTimeout(function(){claimHostId(attempt+1);},1500);}
+    else{
+      client.recovery.stage="claimFailed";render();}});}
+function becomeHost(peer){
+  var snap=client.snapshot;
+  if(!snap||!snap.G){client.recovery.stage="claimFailed";render();return;}
+  host=JSON.parse(JSON.stringify(snap.G));
+  normalizeSettings(host,host.settings);
+  host.hostSeatId=client.mySeatId;client.hostSeatId=client.mySeatId;
+  host.players.forEach(function(pl){
+    if(!pl.isBot&&pl.seatId!==client.mySeatId)pl.connected=false;});
+  cancelCountdown();host.countdown=null;
+  if(host.phase==="lobby")resetReady(host);
+  client.mode="host";client.peer=peer;client.hostConn=null;client.conns={};
+  client.recovery=null;client.joining=false;
+  log(host,client.myName+" 接手成為新房主，遊戲繼續（原房主由機器人託管，可用相同名字重新加入）。");
+  client.notice="房主已斷線，你已接手成為新房主，遊戲繼續。其他玩家會自動改連到你這裡。";
+  startHostHeartbeat();
+  broadcast();scheduleBots();
+  showToast("你已接手成為新房主");}
+function uiRetryRecovery(){
+  if(client.mode!=="guest")return;
+  if(client.recovery&&client.recovery.timer)clearTimeout(client.recovery.timer);
+  client.recovery=null;
+  startRecovery(true);}
 function sendAction(action){
   if(client.mode==="host")hostHandleAction(client.mySeatId,action);
   else if(client.mode==="guest"&&client.hostConn){
@@ -695,12 +946,16 @@ function sendAction(action){
 function leaveToHome(keepError){
   botToken++;cancelCountdown();
   if(botTimer)clearTimeout(botTimer);
-  try{if(client.hostConn)client.hostConn.close();}catch(e){}
-  Object.keys(client.conns).forEach(function(k){try{client.conns[k].close();}catch(e){}});
-  try{if(client.peer)client.peer.destroy();}catch(e){}
+  if(heartbeatTimer){clearInterval(heartbeatTimer);heartbeatTimer=null;}
+  if(client.recovery&&client.recovery.timer)clearTimeout(client.recovery.timer);
+  var oldHostConn=client.hostConn,oldConns=client.conns,oldPeer=client.peer;
   client.mode=null;client.peer=null;client.hostConn=null;client.conns={};
   client.view=null;client.mySeatId=null;client.joining=false;client.solo=false;
+  client.snapshot=null;client.hostSeatId=null;client.recovery=null;client.notice="";
   host=null;client.ui.sel=null;client.ui.key="";
+  try{if(oldHostConn)oldHostConn.close();}catch(e){}
+  Object.keys(oldConns).forEach(function(k){try{oldConns[k].close();}catch(e){}});
+  try{if(oldPeer)oldPeer.destroy();}catch(e){}
   if(!keepError)client.error="";}
 
 /* ---------- 畫面 ---------- */
@@ -712,7 +967,8 @@ function rulesHtml(){
   '<li><b>連跳</b>：同一顆棋子可以繼續跳，每一跳都可以轉方向；也可以不跳完所有步數，按「結束連跳」提前停下（此採部落格介紹的說法）。只要場上有合法跳躍就必須跳，不能跳過回合。</li>'+
   '<li><b>結束與計分</b>：場上沒有任何合法跳躍時立即結束，剩餘棋子不計分。五色各 1 顆為一套得 1 分，套數＝五色中最少色的數量；套數最多者獲勝，平手比吃到的棋子總數，再平手則並列（本網頁版作法）。</li>'+
   '<li><b>小提示</b>：金圈標示目前可跳的棋子；點選棋子後，亮起的格子是合法落點。計分區中金框的顏色是你目前最缺的顏色，優先補齊成套！</li>'+
-  '<li><b>機器人難度</b>：全房共用一檔，房主在準備室設定（預設中等），快速單人測試可在首頁選。簡單＝隨機選跳、常只吃 1 顆就停；中等＝原本的連跳搜尋；困難＝深入搜尋連跳、優先補齊五色套；專家＝完整搜尋最佳連跳（含轉向與提前停），並評估走完後下一位玩家的最佳路線來卡對手。斷線託管也用同一檔難度。</li>'+
+  '<li><b>機器人難度</b>：全房共用一檔，房主在準備室設定（預設中等），快速單人測試可在首頁選。簡單＝隨機選跳、常只吃 1 顆就停；中等＝原本的連跳搜尋；困難＝深入搜尋連跳、優先補齊五色套；專家＝完整搜尋最佳連跳（含轉向與提前停），並評估走完後下一位玩家的最佳路線來卡對手。斷線託管也用同一檔難度。機器人速度可選慢／中／快（預設中）。</li>'+
+  '<li><b>連線</b>：切到其他分頁或背景處理事情不會被踢出，回到畫面會自動同步最新狀態。房主斷線或離開時，由最早加入的在線真人自動接手房主、其他人自動改連，遊戲繼續，不用重新加入。</li>'+
   '</ul></details>';}
 function bannerHtml(){
   var candy=PIECE_COLORS.map(function(p){
@@ -720,11 +976,34 @@ function bannerHtml(){
   return '<header class="banner"><h1>跳跳棋</h1><div class="en">SKIPPITY</div>'+
   '<p>跳過棋子、收集五色！任選一顆棋子連跳吃棋，湊齊紅藍綠黃紫一套得 1 分。2～4 人多人連線，房間碼加入不用帳號。</p>'+
   '<div class="candy">'+candy+'</div></header>';}
+function topActionsHtml(){
+  if(!client.mode||!client.view)return "";
+  var v=client.view,html='<div class="top-actions">';
+  if(client.mode==="host"&&v.phase!=="lobby")
+    html+='<button type="button" class="abort" onclick="uiAbort()">中止遊戲</button>';
+  html+='<button type="button" onclick="uiLeave()">離開房間</button></div><div class="top-spacer"></div>';
+  return html;}
+function recoveryHtml(){
+  var html="";
+  if(client.error)html+='<div class="err">'+esc(client.error)+'</div>';
+  if(client.notice)
+    html+='<div class="recovery">'+esc(client.notice)+
+      ' <button type="button" class="mini-btn" onclick="client.notice=\'\';render()">知道了</button></div>';
+  var r=client.recovery;
+  if(r){
+    var msg="連線中斷，正在自動重連，遊戲畫面保留中，不用重新加入…";
+    if(r.stage==="claim")msg="房主已斷線，你是最早加入的在線玩家，正在接手成為新房主，遊戲將繼續…";
+    else if(r.stage==="waitHost")msg="房主已斷線，"+(r.successorName?esc(r.successorName)+" 正在接手成為新房主":"正在等待接手")+"，會自動改連，遊戲畫面保留中…";
+    else if(r.stage==="claimFailed")msg="接手房主暫時失敗（房間碼仍被占用），遊戲畫面保留中，可稍後重試接手，不用重新加入。";
+    html+='<div class="recovery">'+msg+
+      (r.stage==="claimFailed"?' <button type="button" class="mini-btn" onclick="uiRetryRecovery()">重試接手</button>':'')+
+      '</div>';}
+  return html;}
 function render(){
   var app=document.getElementById("app");
   if(!client.mode||!client.view){app.innerHTML=renderHome();}
-  else if(client.view.phase==="lobby"){app.innerHTML=renderLobby();}
-  else{app.innerHTML=renderGame();afterGameRender();}
+  else if(client.view.phase==="lobby"){app.innerHTML=topActionsHtml()+recoveryHtml()+renderLobby();}
+  else{app.innerHTML=topActionsHtml()+recoveryHtml()+renderGame();afterGameRender();}
   var nameEl=document.getElementById("nameInput");
   if(nameEl&&document.activeElement!==nameEl&&client.home._focusName){nameEl.focus();client.home._focusName=false;}}
 function difficultySegHtml(current,handler){
@@ -732,6 +1011,11 @@ function difficultySegHtml(current,handler){
     return '<button type="button" class="'+(current===d.id?"on":"")+'" aria-pressed="'+(current===d.id)+
     '" onclick="'+handler+'(\''+d.id+'\')">'+d.label+'</button>';}).join("")+'</div>'+
    '<p class="note">'+esc(diffInfo(current).desc)+'</p>';}
+function speedSegHtml(current,handler){
+  return '<div class="seg" role="group" aria-label="機器人速度">'+BOT_SPEEDS.map(function(d){
+    return '<button type="button" class="'+(current===d.id?"on":"")+'" aria-pressed="'+(current===d.id)+
+    '" onclick="'+handler+'(\''+d.id+'\')">'+d.label+'</button>';}).join("")+'</div>'+
+   '<p class="note">'+esc(speedInfo(current).desc)+'</p>';}
 function renderHome(){
   var h=client.home;
   var seg=[2,3,4].map(function(n){
@@ -747,10 +1031,12 @@ function renderHome(){
     '<div class="seg">'+seg+'</div>'+
     '<label class="fld">機器人難度（全房共用；開房間可在準備室再調整）</label>'+
     difficultySegHtml(h.difficulty,"uiHomeDifficulty")+
+    '<label class="fld">機器人速度</label>'+
+    speedSegHtml(h.botSpeed,"uiHomeSpeed")+
     '<button type="button" class="btn primary home-btn" onclick="uiCreate()">建立房間（進準備室）</button>'+
     '<button type="button" class="btn home-btn" onclick="uiSolo()">快速單人測試（直接開始）</button>'+
     '<p class="note">多人房間先進準備室：房主設定人數與機器人補位，全員按「準備」後倒數 3 秒開局，不能跳過。'+
-    '快速單人測試是唯一可直接開始的入口，不足的人數由機器人補上。房間由房主裝置主持，遊玩期間請房主保持頁面開啟；不用帳號，把房間碼給朋友即可。</p></section>'+
+    '快速單人測試是唯一可直接開始的入口，不足的人數由機器人補上。不用帳號，把房間碼或邀請連結給朋友即可；切到背景不會被踢出，房主斷線會由最早加入的在線真人自動接手、遊戲繼續。</p></section>'+
    '<section class="card"><h2>加入房間</h2>'+
     '<label class="fld" for="joinNameInput">你的名字</label>'+
     '<input type="text" id="joinNameInput" maxlength="12" placeholder="例如：小華" value="'+esc(h.joinName)+'" oninput="client.home.joinName=this.value">'+
@@ -760,12 +1046,21 @@ function renderHome(){
     '<p class="note">向房主拿 4 碼房間碼即可加入。斷線時用相同名字與房間碼重新加入，會回到原本座位（斷線期間由機器人託管）。</p></section></div>';
   html+=rulesHtml();
   return html;}
+function hasBotLike(v){
+  if(!v)return false;
+  if(v.phase==="lobby")return v.settings.botCount>0;
+  return v.players.some(function(pl){return pl.isBot||!pl.connected;});}
 function actionBarHtml(title,instr,controls){
   var v=client.view;
-  return '<div class="actionbar"><div class="roomline"><span>房間碼</span>'+
+  return '<div class="actionbar"><div class="roomline">'+
+   (v&&v.phase!=="lobby"?'<span class="roundpill">回合 <b>'+v.turnCount+'</b></span>':'<span class="roundpill">準備室</span>')+
+   '<span>房間碼</span>'+
    '<span class="roomcode">'+esc(client.code)+'</span>'+
+   (!client.solo?'<button type="button" class="mini-btn" onclick="uiCopyCode()">複製房間碼</button>'+
+     '<button type="button" class="mini-btn" onclick="uiCopyInvite()">複製邀請連結</button>':'')+
    '<span>'+(client.solo?"單人測試（機器人補位）":(client.mode==="host"?"你是房主":"已加入房間"))+'</span>'+
-   (v&&v.settings?'<span>機器人難度：'+diffLabel(v.settings.botDifficulty)+'</span>':'')+
+   (v&&v.settings&&hasBotLike(v)?'<span>機器人難度：'+diffLabel(v.settings.botDifficulty)+
+     '・速度：'+speedLabel(v.settings.botSpeed)+'</span>':'')+
    (v&&v.phase==="play"?'<span>場上剩 '+v.remaining+' 顆棋子</span>':'')+
    '</div><div class="phase">'+title+'</div>'+
    (instr?'<div class="instr">'+instr+'</div>':'')+
@@ -788,7 +1083,6 @@ function renderLobby(){
     title="準備室・步驟二：全員準備";
     instr="座位滿（"+slots+" 位真人）且全員按「準備」後，倒數 3 秒自動開局。取消準備、加入或離開都會停止倒數並重置準備。";
   }
-  controls='<button type="button" class="btn danger" onclick="uiLeave()">離開房間</button>';
   var html=actionBarHtml(title,instr,controls);
   if(v.countdown!=null)html+='<div class="card"><div class="countdown">全員準備完成，'+v.countdown+' 秒後開局…</div></div>';
   html+='<div class="room-grid"><section class="card">';
@@ -806,17 +1100,22 @@ function renderLobby(){
        '<span class="muted">真人座位 '+(v.settings.playerCount-v.settings.botCount)+' 位</span></div>'+
        '<label class="fld">機器人難度（全房共用，含斷線託管）</label>'+
        difficultySegHtml(v.settings.botDifficulty,"uiLobbyDifficulty")+
+       '<label class="fld">機器人速度（慢／中／快）</label>'+
+       speedSegHtml(v.settings.botSpeed,"uiLobbySpeed")+
        '<button type="button" class="btn primary home-btn" onclick="sendAction({type:\'toReady\'})">下一步：全員準備</button>'+
        '<p class="note">改設定會重置全員準備狀態。把房間碼 '+esc(client.code)+' 給朋友，他們輸入名字與房間碼就能加入。</p>';
     }else{
       html+='<p class="instr">總人數 <b>'+v.settings.playerCount+' 人</b>，機器人補位 <b>'+v.settings.botCount+
-       ' 位</b>，真人座位 <b>'+slots+' 位</b>，機器人難度 <b>'+diffLabel(v.settings.botDifficulty)+
-       '</b>。</p><p class="note">'+esc(diffInfo(v.settings.botDifficulty).desc)+'等房主完成設定進入準備步驟。</p>';
+       ' 位</b>，真人座位 <b>'+slots+' 位</b>'+
+       (v.settings.botCount>0?'，機器人難度 <b>'+diffLabel(v.settings.botDifficulty)+
+         '</b>，速度 <b>'+speedLabel(v.settings.botSpeed)+'</b>':'')+
+       '。</p><p class="note">'+(v.settings.botCount>0?esc(diffInfo(v.settings.botDifficulty).desc):'')+'等房主完成設定進入準備步驟。</p>';
     }
   }else{
     var me=v.players.filter(function(p){return p.seatId===v.mySeatId;})[0];
     html+='<h2><span class="step-tag">步驟二</span>全員準備</h2>'+
-     '<p class="instr">總人數 '+v.settings.playerCount+' 人（真人 '+slots+' 位＋機器人 '+v.settings.botCount+' 位），機器人難度：<b>'+diffLabel(v.settings.botDifficulty)+'</b>。</p>';
+     '<p class="instr">總人數 '+v.settings.playerCount+' 人（真人 '+slots+' 位＋機器人 '+v.settings.botCount+' 位）'+
+     (v.settings.botCount>0?'，機器人難度：<b>'+diffLabel(v.settings.botDifficulty)+'</b>，速度：<b>'+speedLabel(v.settings.botSpeed)+'</b>':'')+'。</p>';
     if(hs<slots)html+='<p class="note">還差 '+(slots-hs)+' 位真人加入（房間碼 '+esc(client.code)+'）。</p>';
     if(me)html+=me.ready?
       '<button type="button" class="btn home-btn" onclick="sendAction({type:\'ready\',ready:false})">取消準備</button>':
@@ -830,12 +1129,14 @@ function renderLobby(){
      '<span class="dot" style="background:'+p.color+'"></span>'+
      '<span class="nm">'+esc(p.name)+(p.seatId===v.mySeatId?"（你）":"")+'</span>'+connBadge(p)+
      (v.step==="ready"?(p.ready?'<span class="badge readyb">已準備</span>':'<span class="badge warn">未準備</span>'):'')+
+     (isHost&&!p.isBot&&!p.connected&&p.seatId!==v.mySeatId?
+       '<button type="button" class="mini-btn" onclick="sendAction({type:\'removePlayer\',seatId:\''+esc(p.seatId)+'\'})">移除座位</button>':'')+
      '</div>';});
   for(var i=hs;i<slots;i++)
     html+='<div class="player"><span class="dot" style="background:var(--line)"></span>'+
      '<span class="nm muted">等待真人加入…</span><span class="meta">房間碼 '+esc(client.code)+'</span></div>';
   if(v.settings.botCount>0)
-    html+='<p class="note">開局時另有 '+v.settings.botCount+' 位機器人補位（難度：'+diffLabel(v.settings.botDifficulty)+'）。</p>';
+    html+='<p class="note">開局時另有 '+v.settings.botCount+' 位機器人補位（難度：'+diffLabel(v.settings.botDifficulty)+'，速度：'+speedLabel(v.settings.botSpeed)+'）。</p>';
   html+='</section></div>';
   html+=rulesHtml();
   return html;}
@@ -849,34 +1150,66 @@ function renderGame(){
   if(client.ui.key!==key){
     client.ui.key=key;
     client.ui.sel=(myTurn&&v.chain)?v.chain.pos:null;}
-  var title,instr,controls="";
+  var title,instr;
+  function bigPill(ic,tt,dd,onclick,primary,disabled){
+    return '<button type="button" class="bigpill'+(primary?" primary":"")+'" '+
+      (disabled?"disabled":"")+' onclick="'+onclick+'"><span class="ic">'+ic+'</span>'+
+      '<span><span class="tt">'+tt+'</span><br><span class="dd">'+dd+'</span></span></button>';}
+  var actions="";
   if(v.phase==="over"){
     title="遊戲結束";
     instr=v.lastEvent?esc(v.lastEvent.text):"";
     if(client.mode==="host")
-      controls='<button type="button" class="btn primary big" onclick="sendAction({type:\'abort\'})">回到準備室再來一局</button>';
-    else controls='<span class="muted" style="font-weight:700">等待房主回到準備室…</span>';
-    controls+='<button type="button" class="btn danger" onclick="uiLeave()">離開</button>';
+      actions+=bigPill("再","回到準備室再來一局","清除上一局紀錄，重新設定開局","sendAction({type:'abort'})",true,false);
+    else actions+=bigPill("等","等待房主","房主回到準備室後就能再來一局","",false,true);
   }else if(myTurn&&v.chain){
     title="你的回合・連跳中";
     instr="已吃到 "+v.chain.captured.length+" 顆（"+
       v.chain.captured.map(function(c){return PIECE_COLORS[c].name;}).join("、")+
       "）。點亮起的格子繼續跳（可轉方向），或按「結束連跳」提前停下。";
-    controls='<button type="button" class="btn teal big" onclick="sendAction({type:\'endChain\'})">結束連跳</button>'+
-     '<button type="button" class="btn danger" onclick="uiLeave()">'+(client.mode==="host"?"中止／離開":"離開")+'</button>';
+    actions+=bigPill("停","結束連跳","提前停下，換下一位玩家","sendAction({type:'endChain'})",true,false);
   }else if(myTurn){
     title="你的回合";
     instr="點一顆金圈標示的可跳棋子，再點亮起的落點跳過去吃棋。棋子不屬於任何人，任選一顆跳！";
-    controls='<button type="button" class="btn danger" onclick="uiLeave()">'+(client.mode==="host"?"中止／離開":"離開")+'</button>';
+    actions+=bigPill("跳","選棋跳躍","點金圈棋子，再點亮起的落點；可連跳轉向","uiJumpHelp()",true,false);
   }else{
     title=cur?("輪到 "+esc(cur.name)):"等待中";
     instr=cur?(cur.isBot?"機器人思考中…":(!cur.connected?"該玩家斷線，由機器人託管跳棋…":
       (v.chain?"連跳中，已吃到 "+v.chain.captured.length+" 顆…":"等待對方選棋跳躍…"))):"";
-    controls='<button type="button" class="btn danger" onclick="uiLeave()">'+(client.mode==="host"?"中止／離開":"離開")+'</button>';
+    actions+=bigPill("等","等待對方","輪到你時棋子會出現金圈提示","",false,true);
   }
-  var html=actionBarHtml(title,instr,controls);
-  if(v.lastEvent&&(v.phase==="over"||v.turnCount<=1))
-    html+='<div class="event'+(v.phase==="over"?" win":"")+' pop">'+esc(v.lastEvent.text)+'</div>';
+  if(!client.solo){
+    actions+=bigPill("碼","複製房間碼","房間碼 "+esc(client.code),"uiCopyCode()",false,false);
+    actions+=bigPill("連","複製邀請連結","朋友點連結會自動帶入房間碼","uiCopyInvite()",false,false);}
+  actions+=bigPill("規","規則說明","五色一套得 1 分，點左邊色票看效果","uiJumpHelp()",false,false);
+  var html=actionBarHtml(title,instr,"");
+  /* 左側玩家列 */
+  var playersHtml='<aside class="players-col" aria-label="玩家列表">';
+  v.players.forEach(function(pl){
+    var minC=Math.min.apply(null,pl.collected);
+    var status=pl.seatId===v.turnSeatId?"跳棋中":
+      (pl.isBot?"機器人"+(hasBotLike(v)?"・"+diffLabel(v.settings.botDifficulty):""):
+       (pl.connected?"連線中":"斷線・機器人託管"));
+    playersHtml+='<div class="prow'+(pl.seatId===v.mySeatId?" me":"")+
+     (pl.seatId===v.turnSeatId?" turn":"")+'" id="score-'+esc(pl.seatId)+'">'+
+     '<div class="head"><span class="avatar" style="background:'+pl.color+'">'+
+       esc((pl.name||"?").slice(0,1))+'</span>'+
+     '<span class="scorepill"><b>'+pl.sets+'</b> 套 | '+pl.total+' 顆</span></div>'+
+     '<div class="nm">'+esc(pl.name)+(pl.seatId===v.mySeatId?"（你）":"")+'</div>'+
+     '<div class="meta">'+status+'・'+(pl.sets>0?"已湊齊 "+pl.sets+" 套":
+       "還差 "+(5-pl.collected.filter(function(n){return n>minC;}).length)+" 色成套")+'</div>'+
+     '<div class="chips">'+pl.collected.map(function(n,c){
+       var pop=(v.lastMove&&v.lastMove.seatId===pl.seatId&&v.lastMove.color===c)?" pop":"";
+       return '<button type="button" class="chip'+(n===minC?" scarce":"")+pop+
+        '" title="點看'+PIECE_COLORS[c].name+'色效果" onclick="uiChipInfo('+c+')">'+
+        '<i style="'+pieceBg(c)+'"></i>'+PIECE_COLORS[c].name+' × '+n+'</button>';}).join("")+
+     '</div></div>';});
+  playersHtml+='</aside>';
+  var bubble=(v.lastEvent&&(v.phase==="over"||v.turnCount<=1))?esc(v.lastEvent.text):
+    ("第 "+v.turnCount+" 手・場上剩 "+v.remaining+" 顆棋子"+
+     (myTurn?"・金圈是可跳的棋子":""));
+  html+='<div class="table-grid">'+playersHtml+'<main class="center-col">'+
+    '<div class="bubble">'+bubble+'</div>';
   /* 棋盤 */
   var jumpable={},lands={};
   if(myTurn){
@@ -902,25 +1235,17 @@ function renderGame(){
      '<span class="hole"></span>'+
      (v.board[i]>=0?'<span class="piece" style="'+pieceBg(v.board[i])+'"></span>':'')+
      '</button>';}
-  html+='</div></div>';
-  /* 計分區 */
-  html+='<section class="card"><h2>計分區（五色一套 = 1 分）</h2><div class="pgrid">';
-  v.players.forEach(function(p){
-    var minC=Math.min.apply(null,p.collected);
-    html+='<div class="pcard'+(p.seatId===v.mySeatId?" me":"")+(p.seatId===v.turnSeatId?" turn":"")+
-     '" id="score-'+esc(p.seatId)+'"><div class="top">'+
-     '<span class="dot" style="background:'+p.color+'"></span>'+
-     '<span class="nm">'+esc(p.name)+(p.seatId===v.mySeatId?"（你）":"")+'</span>'+connBadge(p)+
-     (p.seatId===v.turnSeatId?'<span class="badge turnb">跳棋中</span>':'')+
-     '<span class="sets">'+p.sets+' 套</span></div>'+
-     '<div class="chips">'+p.collected.map(function(n,c){
-       var pop=(v.lastMove&&v.lastMove.seatId===p.seatId&&v.lastMove.color===c)?" pop":"";
-       return '<span class="chip'+(n===minC?" scarce":"")+pop+'" title="'+PIECE_COLORS[c].name+'色">'+
-        '<i style="'+pieceBg(c)+'"></i>'+PIECE_COLORS[c].name+' × '+n+'</span>';}).join("")+
-     '</div><div class="note">共吃到 '+p.total+' 顆'+
-     (p.sets>0?'，已湊齊 '+p.sets+' 套':'，還差 '+(5-p.collected.filter(function(n){return n>minC;}).length)+' 色成套')+
-     '。金框＝目前最缺的顏色。</div></div>';});
-  html+='</div></section>';
+  html+='</div></div></main><aside class="actions-col" aria-label="行動按鈕">'+actions+'</aside></div>';
+  /* 底部自己計分區（大張） */
+  if(me){
+    var myMin=Math.min.apply(null,me.collected);
+    html+='<section class="own-zone"><h2>你的計分區（'+me.sets+' 套・共 '+me.total+' 顆）</h2>'+
+     '<p class="hint">五色各 1 顆湊成一套得 1 分，金框是你目前最缺的顏色。點任一色看效果說明。</p>'+
+     '<div class="own-tiles">'+me.collected.map(function(n,c){
+       return '<button type="button" class="own-tile'+(n===myMin?" scarce":"")+
+        '" style="'+pieceBg(c)+'" onclick="uiChipInfo('+c+')">'+
+        '<div>'+PIECE_COLORS[c].name+'色</div><div class="big">× '+n+'</div></button>';}).join("")+
+     '</div></section>';}
   if(v.phase==="over"){
     var sorted=v.players.slice().sort(function(a,b){
       return b.sets-a.sets||b.total-a.total;});
@@ -970,6 +1295,38 @@ function afterGameRender(){
 function uiHomeCount(n){client.home.count=n;render();}
 function uiHomeDifficulty(id){client.home.difficulty=diffInfo(id).id;render();}
 function uiLobbyDifficulty(id){uiSettings({botDifficulty:diffInfo(id).id});}
+function uiHomeSpeed(id){client.home.botSpeed=speedInfo(id).id;render();}
+function uiLobbySpeed(id){uiSettings({botSpeed:speedInfo(id).id});}
+function showToast(msg){
+  var el=document.getElementById("toast");if(!el)return;
+  el.textContent=msg;el.hidden=false;
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){el.hidden=true;},2600);}
+function copyText(text,okMsg){
+  function fallback(){
+    try{
+      var ta=document.createElement("textarea");
+      ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+      document.body.appendChild(ta);ta.select();
+      var ok=document.execCommand("copy");ta.remove();
+      showToast(ok?okMsg:"複製失敗，請手動複製："+text);
+    }catch(e){showToast("複製失敗，請手動複製："+text);}}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){showToast(okMsg);},fallback);
+  }else fallback();}
+function uiCopyCode(){copyText(client.code,"房間碼 "+client.code+" 已複製");}
+function uiCopyInvite(){
+  copyText("https://wouldwolf0729.github.io/skippity/?room="+encodeURIComponent(client.code),
+    "邀請連結已複製（房間碼 "+client.code+"）");}
+function uiJumpHelp(){
+  uiInfo("跳棋規則",
+    "任選場上一顆金圈標示的棋子，只能上下左右直線跳過相鄰 1 顆、落在正後方空格，被跳過的棋子被你吃掉。"+
+    "同一顆可連跳並轉方向，也可按「結束連跳」提前停下。場上無合法跳躍時結束，五色各 1 顆為一套得 1 分，套數最多者勝，平手比總顆數。");}
+function uiChipInfo(c){
+  var pc=PIECE_COLORS[c];
+  uiInfo(pc.name+"色棋子",
+    "吃到的棋子依顏色收集：紅、藍、綠、黃、紫五色各 1 顆湊成一套得 1 分，套數以五色中最少的那色計算。"+
+    "計分區金框標示的是目前最缺的顏色，優先跳吃該色最容易成套；平手時比吃到的棋子總數。");}
 function readHomeName(){
   var el=document.getElementById("nameInput");
   if(el)client.home.name=el.value;
@@ -978,11 +1335,11 @@ function uiCreate(){
   var name=readHomeName();
   if(!name){client.error="請先輸入你的名字。";client.home._focusName=true;render();return;}
   client.error="";
-  hostCreateRoom(name,{playerCount:client.home.count,botCount:0,botDifficulty:client.home.difficulty},false);}
+  hostCreateRoom(name,{playerCount:client.home.count,botCount:0,botDifficulty:client.home.difficulty,botSpeed:client.home.botSpeed},false);}
 function uiSolo(){
   var name=readHomeName()||"你";
   client.error="";
-  hostCreateRoom(name,{playerCount:client.home.count,botCount:client.home.count-1,botDifficulty:client.home.difficulty},true);}
+  hostCreateRoom(name,{playerCount:client.home.count,botCount:client.home.count-1,botDifficulty:client.home.difficulty,botSpeed:client.home.botSpeed},true);}
 function uiJoin(){
   var nameEl=document.getElementById("joinNameInput");
   var codeEl=document.getElementById("codeInput");
@@ -1013,7 +1370,15 @@ function uiCell(i){
   if(jumpsFrom(v.board,i).length){
     client.ui.sel=(client.ui.sel===i)?null:i;
     render();}}
+function uiInfo(title,text){
+  document.getElementById("confirmTitle").textContent=title;
+  document.getElementById("confirmText").textContent=text;
+  document.getElementById("confirmOk").textContent="知道了";
+  document.getElementById("confirmCancel").style.display="none";
+  document.getElementById("confirmOverlay").hidden=false;
+  confirmCb=null;}
 function uiConfirm(title,text,okLabel,cb){
+  document.getElementById("confirmCancel").style.display="";
   document.getElementById("confirmTitle").textContent=title;
   document.getElementById("confirmText").textContent=text;
   document.getElementById("confirmOk").textContent=okLabel;
@@ -1025,17 +1390,45 @@ function uiConfirmOk(){
   document.getElementById("confirmOverlay").hidden=true;
   var cb=confirmCb;confirmCb=null;
   if(cb)cb();}
+function uiAbort(){
+  uiConfirm("中止遊戲？","對局將中止並回到準備室，上一局紀錄會清除，可重新設定再來一局。","中止遊戲",
+    function(){sendAction({type:"abort"});});}
 function uiLeave(){
   var v=client.view;
-  if(client.mode==="host"&&v&&v.phase!=="lobby"){
-    uiConfirm("中止對局並離開？","你是房主，離開後房間將關閉，所有玩家都會斷線。想保留房間請改用「回到準備室再來一局」。","中止並離開",
-      function(){leaveToHome(false);render();});}
-  else if(client.mode==="host"){
-    uiConfirm("關閉房間？","你是房主，離開後房間將關閉，已加入的玩家會斷線。","關閉房間",
+  if(client.mode==="host"&&!client.solo&&v){
+    var others=v.players.filter(function(pl){
+      return !pl.isBot&&pl.connected&&pl.seatId!==v.mySeatId;});
+    if(others.length){
+      uiConfirm("離開房間？",
+        "你是房主，離開後會由最早加入的在線玩家自動接手房主，其他玩家不用退出、遊戲繼續。你之後可用相同名字與房間碼重新加入。",
+        "離開並交接",
+        function(){
+          var snap=snapshotData();
+          Object.keys(client.conns).forEach(function(k){
+            try{client.conns[k].send({t:"hostLeaving",snapshot:snap});}catch(e){}});
+          setTimeout(function(){leaveToHome(false);render();},400);});
+      return;}}
+  if(client.mode==="host"){
+    uiConfirm("離開房間？",client.solo?"單人測試將結束。":"房間裡沒有其他在線真人，離開後房間將關閉。","確定離開",
       function(){leaveToHome(false);render();});}
   else{
     uiConfirm("離開房間？","離開後可用相同名字與房間碼重新加入（對局中由機器人託管）。","確定離開",
-      function(){leaveToHome(false);render();});}}
+      function(){
+        try{if(client.hostConn)client.hostConn.send({t:"leave"});}catch(e){}
+        setTimeout(function(){leaveToHome(false);render();},250);});}}
+/* 切到背景／其他分頁不踢出、不顯示斷線；回前景自動同步最新狀態 */
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState!=="visible")return;
+  if(client.mode==="guest"){
+    if(client.recovery){uiRetryRecovery();}
+    else if(client.hostConn&&client.hostConn.open){
+      try{client.hostConn.send({t:"sync"});}catch(e){}}}
+  else if(client.mode==="host"&&host){
+    if(client.peer&&client.peer.disconnected){try{client.peer.reconnect();}catch(e){}}
+    broadcast();scheduleBots();}});
+window.addEventListener("online",function(){
+  if(client.mode==="guest"&&client.recovery)uiRetryRecovery();
+  else if(client.mode==="host"&&host){broadcast();scheduleBots();}});
 render();
 </script>
 </body>
