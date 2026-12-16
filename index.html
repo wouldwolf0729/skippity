@@ -178,6 +178,15 @@ var PIECE_COLORS=[
  {name:"黃",hex:"#f9a825",light:"#ffe57f"},
  {name:"紫",hex:"#8e24aa",light:"#ea80fc"}];
 var BOT_NAMES=["糖糖","阿跳","小葵","雲雀","子衿","晚晴","青鳥","慕白","疏影","夜鶯"];
+var BOT_DIFFICULTIES=[
+ {id:"easy",label:"簡單",desc:"隨機選一跳，常只吃 1 顆就停下，適合練手。"},
+ {id:"medium",label:"中等",desc:"會找連跳路線並考慮補齊五色，是原本的機器人強度。"},
+ {id:"hard",label:"困難",desc:"深入搜尋連跳路線，優先吃自己最缺的顏色、補齊五色套。"},
+ {id:"expert",label:"專家",desc:"完整搜尋最佳連跳（含轉向與提前停），最大化成套並卡住下一位玩家的路線。"}];
+function diffInfo(id){
+  for(var i=0;i<BOT_DIFFICULTIES.length;i++)if(BOT_DIFFICULTIES[i].id===id)return BOT_DIFFICULTIES[i];
+  return BOT_DIFFICULTIES[1];}
+function diffLabel(id){return diffInfo(id).label;}
 var SEAT_COLORS=["#c2185b","#00897b","#6a1b9a","#ef6c00"];
 var PEER_PREFIX="tiao-tiao-qi-";
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -258,9 +267,107 @@ function oppBestCaptures(board){
   for(var i=0;i<100;i++)if(b[i]>=0&&jumpsFrom(b,i).length)dfs(i,0);
   return best;}
 
+/* ---------- 機器人難度：簡單／困難／專家（中等沿用上方原本的搜尋） ---------- */
+function pathScore(collected,path,w){
+  var counts=collected.slice(),minB=setsOf(collected);
+  var score=path.length*w.perJump;
+  path.forEach(function(m){counts[m.color]++;});
+  score+=(setsOf(counts)-minB)*w.setBonus;
+  path.forEach(function(m){score+=w.base+w.scarcity/(1+(collected[m.color]-minB));});
+  return score;}
+/* 列舉連跳路徑（每個前綴都記錄，所以含「提前停」）；startPos 為 null 時從全盤任一棋子起跳 */
+function enumeratePaths(board,collected,startPos,budgetN,w){
+  var b=board.slice(),candidates=[],budget={n:budgetN};
+  function record(path){
+    if(!path.length)return;
+    candidates.push({path:path.slice(),score:pathScore(collected,path,w)});
+    if(candidates.length>5000){
+      candidates.sort(function(a,c){return c.score-a.score;});
+      candidates.length=600;}}
+  function dfs(pos,path){
+    if(budget.n--<=0)return;
+    record(path);
+    if(path.length>=24)return;
+    var js=jumpsFrom(b,pos);
+    for(var k=0;k<js.length;k++){
+      var m=js[k],piece=b[pos],cap=b[m.mid];
+      b[pos]=-1;b[m.mid]=-1;b[m.to]=piece;
+      path.push(m);dfs(m.to,path);path.pop();
+      b[pos]=piece;b[m.mid]=cap;b[m.to]=-1;
+      if(budget.n<=0)return;
+    }}
+  if(startPos!=null){dfs(startPos,[]);}
+  else for(var i=0;i<100;i++)if(b[i]>=0&&jumpsFrom(b,i).length)dfs(i,[]);
+  candidates.sort(function(a,c){return c.score-a.score;});
+  return candidates;}
+function applyPathTo(board,path){
+  var after=board.slice();
+  path.forEach(function(m){after[m.to]=after[m.from];after[m.from]=-1;after[m.mid]=-1;});
+  return after;}
+/* 下一位玩家在這個盤面能拿到的最佳價值（專家用來卡對手） */
+function oppBestValue(board,oppCollected,w){
+  var b=board.slice(),best=0,budget={n:16000};
+  function dfs(pos,path){
+    if(path.length){
+      var s=pathScore(oppCollected,path,w);
+      if(s>best)best=s;}
+    if(budget.n--<=0||path.length>=24)return;
+    var js=jumpsFrom(b,pos);
+    for(var k=0;k<js.length;k++){
+      var m=js[k],piece=b[pos],cap=b[m.mid];
+      b[pos]=-1;b[m.mid]=-1;b[m.to]=piece;
+      path.push(m);dfs(m.to,path);path.pop();
+      b[pos]=piece;b[m.mid]=cap;b[m.to]=-1;
+      if(budget.n<=0)return;
+    }}
+  for(var i=0;i<100;i++)if(b[i]>=0&&jumpsFrom(b,i).length)dfs(i,[]);
+  return best;}
+var HARD_W={perJump:3,setBonus:140,base:3,scarcity:26};
+var EXPERT_W={perJump:2.5,setBonus:170,base:4,scarcity:32};
+/* 依難度挑一條連跳路徑；chainPos 非 null 表示託管接手連跳中（可回傳 null 表示停下） */
+function botChoosePath(board,collected,difficulty,chainPos,oppCollected){
+  var diff=diffInfo(difficulty).id;
+  if(diff==="easy"){
+    if(chainPos!=null){
+      var js=jumpsFrom(board,chainPos);
+      if(!js.length||Math.random()<0.55)return null;
+      return [js[Math.floor(Math.random()*js.length)]];}
+    var all=allJumps(board);
+    if(!all.length)return null;
+    var first=all[Math.floor(Math.random()*all.length)],plan=[first];
+    if(Math.random()<0.3){
+      var sim=applyPathTo(board,plan),more=jumpsFrom(sim,first.to);
+      if(more.length)plan.push(more[Math.floor(Math.random()*more.length)]);}
+    return plan;}
+  if(diff==="medium"){
+    return chainPos!=null?botBestPathFrom(board,chainPos,collected)
+                          :botBestPath(board,collected);}
+  if(diff==="hard"){
+    var cands=enumeratePaths(board,collected,chainPos,70000,HARD_W);
+    return cands.length?cands[0].path:null;}
+  /* expert：完整搜尋，逐一評估領先候選走完後對手能拿多少，挑淨值最高者 */
+  var ecands=enumeratePaths(board,collected,chainPos,100000,EXPERT_W);
+  if(!ecands.length)return null;
+  var opp=oppCollected||[0,0,0,0,0],best=null;
+  var top=ecands.slice(0,20);
+  /* 去除重複路徑（同起訖與吃子序列）以免浪費評估 */
+  var seen={},uniq=[];
+  top.forEach(function(cand){
+    var key=cand.path.map(function(m){return m.from+">"+m.to;}).join(",");
+    if(!seen[key]){seen[key]=true;uniq.push(cand);}});
+  uniq.forEach(function(cand){
+    var after=applyPathTo(board,cand.path);
+    var final=cand.score-0.85*oppBestValue(after,opp,EXPERT_W);
+    if(!best||final>best.final)best={path:cand.path,final:final};});
+  if(chainPos!=null){
+    /* 提前停也是選項：若繼續跳反而餵給對手更好的路線，就停下 */
+    var stopFinal=-0.85*oppBestValue(board,opp,EXPERT_W);
+    if(best&&stopFinal>best.final)return null;}
+  return best?best.path:null;}
+
 var client={mode:null,myName:"",code:"",peer:null,hostConn:null,conns:{},mySeatId:null,
   view:null,error:"",joining:false,solo:false,seenMoveId:0,
-  home:{count:4,name:"",joinName:"",code:""},
+  home:{count:4,name:"",joinName:"",code:"",difficulty:"medium"},
   ui:{sel:null,key:""}};
 var host=null,botTimer=null,countdownTimer=null,botToken=0,eventSeq=0,moveSeq=0,confirmCb=null;
 function log(G,msg){G.log.unshift(msg);if(G.log.length>110)G.log.length=110;}
@@ -284,6 +391,7 @@ function normalizeSettings(G,s){
   var maxBots=s.playerCount-1;
   if(G)maxBots=Math.min(maxBots,s.playerCount-humans(G).length);
   s.botCount=clamp(Math.round(s.botCount)||0,0,Math.max(0,maxBots));
+  s.botDifficulty=diffInfo(s.botDifficulty).id;
   return s;}
 function hostCreateRoom(name,settings,solo){
   client.mode="host";client.myName=name;client.error="";client.solo=!!solo;
@@ -391,7 +499,7 @@ function startGame(){
   G.phase="play";
   var first=G.players[G.turnIdx];
   G.lastEvent={id:++eventSeq,kind:"start",
-    text:"對局開始！100 顆棋子隨機擺滿棋盤，中央 4 顆已移除（不計分），場上剩 96 顆。由 "+first.name+" 先跳（起始玩家隨機），順時針輪流。"};
+    text:"對局開始！100 顆棋子隨機擺滿棋盤，中央 4 顆已移除（不計分），場上剩 96 顆。由 "+first.name+" 先跳（起始玩家隨機），順時針輪流。機器人難度："+diffLabel(G.settings.botDifficulty)+"（全房共用）。"};
   log(G,"對局開始，"+G.players.length+" 人，由 "+first.name+" 先跳。");
   broadcast();scheduleBots();}
 function applyJump(seatId,from,to){
@@ -458,7 +566,7 @@ function hostHandleAction(seatId,action){
   switch(action.type){
     case "settings":
       if(!isHost||G.phase!=="lobby")return;
-      normalizeSettings(G,Object.assign({},G.settings,action.settings||{}));
+      G.settings=normalizeSettings(G,Object.assign({},G.settings,action.settings||{}));
       resetReady(G);broadcast();break;
     case "toReady":
       if(!isHost||G.phase!=="lobby")return;
@@ -493,14 +601,9 @@ function botStep(token){
   var G=host,cur=currentPlayer(G);
   if(!botLike(cur))return;
   if(!G.botPlan||G.botPlan.seatId!==cur.seatId){
-    var path=null;
-    if(G.chain){
-      /* 託管接手連跳：從目前位置繼續找最佳後續 */
-      var sub=botBestPathFrom(G.board,G.chain.pos,cur.collected);
-      path=sub;
-    }else{
-      path=botBestPath(G.board,cur.collected);
-    }
+    var next=G.players[(G.turnIdx+1)%G.players.length];
+    var path=botChoosePath(G.board,cur.collected,G.settings.botDifficulty,
+      G.chain?G.chain.pos:null,next?next.collected:null);
     if(!path||!path.length){
       if(G.chain){endChain(cur.seatId);}
       else{
@@ -609,6 +712,7 @@ function rulesHtml(){
   '<li><b>連跳</b>：同一顆棋子可以繼續跳，每一跳都可以轉方向；也可以不跳完所有步數，按「結束連跳」提前停下（此採部落格介紹的說法）。只要場上有合法跳躍就必須跳，不能跳過回合。</li>'+
   '<li><b>結束與計分</b>：場上沒有任何合法跳躍時立即結束，剩餘棋子不計分。五色各 1 顆為一套得 1 分，套數＝五色中最少色的數量；套數最多者獲勝，平手比吃到的棋子總數，再平手則並列（本網頁版作法）。</li>'+
   '<li><b>小提示</b>：金圈標示目前可跳的棋子；點選棋子後，亮起的格子是合法落點。計分區中金框的顏色是你目前最缺的顏色，優先補齊成套！</li>'+
+  '<li><b>機器人難度</b>：全房共用一檔，房主在準備室設定（預設中等），快速單人測試可在首頁選。簡單＝隨機選跳、常只吃 1 顆就停；中等＝原本的連跳搜尋；困難＝深入搜尋連跳、優先補齊五色套；專家＝完整搜尋最佳連跳（含轉向與提前停），並評估走完後下一位玩家的最佳路線來卡對手。斷線託管也用同一檔難度。</li>'+
   '</ul></details>';}
 function bannerHtml(){
   var candy=PIECE_COLORS.map(function(p){
@@ -623,6 +727,11 @@ function render(){
   else{app.innerHTML=renderGame();afterGameRender();}
   var nameEl=document.getElementById("nameInput");
   if(nameEl&&document.activeElement!==nameEl&&client.home._focusName){nameEl.focus();client.home._focusName=false;}}
+function difficultySegHtml(current,handler){
+  return '<div class="seg" role="group" aria-label="機器人難度">'+BOT_DIFFICULTIES.map(function(d){
+    return '<button type="button" class="'+(current===d.id?"on":"")+'" aria-pressed="'+(current===d.id)+
+    '" onclick="'+handler+'(\''+d.id+'\')">'+d.label+'</button>';}).join("")+'</div>'+
+   '<p class="note">'+esc(diffInfo(current).desc)+'</p>';}
 function renderHome(){
   var h=client.home;
   var seg=[2,3,4].map(function(n){
@@ -636,6 +745,8 @@ function renderHome(){
     '<input type="text" id="nameInput" maxlength="12" placeholder="例如：阿明" value="'+esc(h.name)+'" oninput="client.home.name=this.value">'+
     '<label class="fld">總人數（快速單人測試用；開房間可在準備室再調整）</label>'+
     '<div class="seg">'+seg+'</div>'+
+    '<label class="fld">機器人難度（全房共用；開房間可在準備室再調整）</label>'+
+    difficultySegHtml(h.difficulty,"uiHomeDifficulty")+
     '<button type="button" class="btn primary home-btn" onclick="uiCreate()">建立房間（進準備室）</button>'+
     '<button type="button" class="btn home-btn" onclick="uiSolo()">快速單人測試（直接開始）</button>'+
     '<p class="note">多人房間先進準備室：房主設定人數與機器人補位，全員按「準備」後倒數 3 秒開局，不能跳過。'+
@@ -654,13 +765,15 @@ function actionBarHtml(title,instr,controls){
   return '<div class="actionbar"><div class="roomline"><span>房間碼</span>'+
    '<span class="roomcode">'+esc(client.code)+'</span>'+
    '<span>'+(client.solo?"單人測試（機器人補位）":(client.mode==="host"?"你是房主":"已加入房間"))+'</span>'+
+   (v&&v.settings?'<span>機器人難度：'+diffLabel(v.settings.botDifficulty)+'</span>':'')+
    (v&&v.phase==="play"?'<span>場上剩 '+v.remaining+' 顆棋子</span>':'')+
    '</div><div class="phase">'+title+'</div>'+
    (instr?'<div class="instr">'+instr+'</div>':'')+
    (controls?'<div class="controls">'+controls+'</div>':'')+'</div>';}
 function connBadge(p){
-  if(p.isBot)return '<span class="badge">機器人</span>';
-  if(!p.connected)return '<span class="badge warn">斷線・機器人託管</span>';
+  var dl=client.view&&client.view.settings?diffLabel(client.view.settings.botDifficulty):"中等";
+  if(p.isBot)return '<span class="badge">機器人・'+dl+'</span>';
+  if(!p.connected)return '<span class="badge warn">斷線・機器人託管（'+dl+'）</span>';
   return '<span class="conn"><i></i>連線中</span>';}
 function renderLobby(){
   var v=client.view,isHost=(client.mode==="host");
@@ -691,16 +804,19 @@ function renderLobby(){
        '<span class="n">'+v.settings.botCount+'</span>'+
        '<button type="button" aria-label="增加機器人" onclick="uiSettings({botCount:'+(v.settings.botCount+1)+'})">＋</button></span>'+
        '<span class="muted">真人座位 '+(v.settings.playerCount-v.settings.botCount)+' 位</span></div>'+
+       '<label class="fld">機器人難度（全房共用，含斷線託管）</label>'+
+       difficultySegHtml(v.settings.botDifficulty,"uiLobbyDifficulty")+
        '<button type="button" class="btn primary home-btn" onclick="sendAction({type:\'toReady\'})">下一步：全員準備</button>'+
        '<p class="note">改設定會重置全員準備狀態。把房間碼 '+esc(client.code)+' 給朋友，他們輸入名字與房間碼就能加入。</p>';
     }else{
       html+='<p class="instr">總人數 <b>'+v.settings.playerCount+' 人</b>，機器人補位 <b>'+v.settings.botCount+
-       ' 位</b>，真人座位 <b>'+slots+' 位</b>。</p><p class="note">等房主完成設定進入準備步驟。</p>';
+       ' 位</b>，真人座位 <b>'+slots+' 位</b>，機器人難度 <b>'+diffLabel(v.settings.botDifficulty)+
+       '</b>。</p><p class="note">'+esc(diffInfo(v.settings.botDifficulty).desc)+'等房主完成設定進入準備步驟。</p>';
     }
   }else{
     var me=v.players.filter(function(p){return p.seatId===v.mySeatId;})[0];
     html+='<h2><span class="step-tag">步驟二</span>全員準備</h2>'+
-     '<p class="instr">總人數 '+v.settings.playerCount+' 人（真人 '+slots+' 位＋機器人 '+v.settings.botCount+' 位）。</p>';
+     '<p class="instr">總人數 '+v.settings.playerCount+' 人（真人 '+slots+' 位＋機器人 '+v.settings.botCount+' 位），機器人難度：<b>'+diffLabel(v.settings.botDifficulty)+'</b>。</p>';
     if(hs<slots)html+='<p class="note">還差 '+(slots-hs)+' 位真人加入（房間碼 '+esc(client.code)+'）。</p>';
     if(me)html+=me.ready?
       '<button type="button" class="btn home-btn" onclick="sendAction({type:\'ready\',ready:false})">取消準備</button>':
@@ -719,7 +835,7 @@ function renderLobby(){
     html+='<div class="player"><span class="dot" style="background:var(--line)"></span>'+
      '<span class="nm muted">等待真人加入…</span><span class="meta">房間碼 '+esc(client.code)+'</span></div>';
   if(v.settings.botCount>0)
-    html+='<p class="note">開局時另有 '+v.settings.botCount+' 位機器人補位。</p>';
+    html+='<p class="note">開局時另有 '+v.settings.botCount+' 位機器人補位（難度：'+diffLabel(v.settings.botDifficulty)+'）。</p>';
   html+='</section></div>';
   html+=rulesHtml();
   return html;}
@@ -852,6 +968,8 @@ function afterGameRender(){
 
 /* ---------- 操作 ---------- */
 function uiHomeCount(n){client.home.count=n;render();}
+function uiHomeDifficulty(id){client.home.difficulty=diffInfo(id).id;render();}
+function uiLobbyDifficulty(id){uiSettings({botDifficulty:diffInfo(id).id});}
 function readHomeName(){
   var el=document.getElementById("nameInput");
   if(el)client.home.name=el.value;
@@ -860,11 +978,11 @@ function uiCreate(){
   var name=readHomeName();
   if(!name){client.error="請先輸入你的名字。";client.home._focusName=true;render();return;}
   client.error="";
-  hostCreateRoom(name,{playerCount:client.home.count,botCount:0},false);}
+  hostCreateRoom(name,{playerCount:client.home.count,botCount:0,botDifficulty:client.home.difficulty},false);}
 function uiSolo(){
   var name=readHomeName()||"你";
   client.error="";
-  hostCreateRoom(name,{playerCount:client.home.count,botCount:client.home.count-1},true);}
+  hostCreateRoom(name,{playerCount:client.home.count,botCount:client.home.count-1,botDifficulty:client.home.difficulty},true);}
 function uiJoin(){
   var nameEl=document.getElementById("joinNameInput");
   var codeEl=document.getElementById("codeInput");
