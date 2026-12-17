@@ -332,12 +332,13 @@ function diffInfo(id){
   return BOT_DIFFICULTIES[1];}
 function diffLabel(id){return diffInfo(id).label;}
 var BOT_SPEEDS=[
- {id:"slow",label:"慢",factor:2,desc:"機器人每跳間隔約 2 倍，適合慢慢看棋。"},
- {id:"medium",label:"中",factor:1,desc:"原本的機器人速度。"},
- {id:"fast",label:"快",factor:0.4,desc:"機器人快速連跳，間隔約 0.4 倍。"}];
+ {id:"xslow",label:"超慢（3倍）",factor:3,desc:"機器人每跳間隔約 3 倍，最適合慢慢看棋。"},
+ {id:"slow",label:"慢（2倍）",factor:2,desc:"機器人每跳間隔約 2 倍，適合慢慢看棋。"},
+ {id:"medium",label:"中（1倍）",factor:1,desc:"原本的機器人速度（思考 1 倍，預設）。"},
+ {id:"fast",label:"快（0.5倍）",factor:0.5,desc:"機器人快速連跳，間隔約 0.5 倍。"}];
 function speedInfo(id){
   for(var i=0;i<BOT_SPEEDS.length;i++)if(BOT_SPEEDS[i].id===id)return BOT_SPEEDS[i];
-  return BOT_SPEEDS[1];}
+  return BOT_SPEEDS[2];}
 function speedLabel(id){return speedInfo(id).label;}
 function speedFactor(){return host?speedInfo(host.settings.botSpeed).factor:1;}
 var SEAT_COLORS=["#c2185b","#00897b","#6a1b9a","#e65100"];
@@ -1057,7 +1058,7 @@ function rulesHtml(){
   '<li><b>連跳</b>：同一顆棋子可以繼續跳，每一跳都可以轉方向；也可以不跳完所有步數，按「結束連跳」提前停下（此採部落格介紹的說法）。只要場上有合法跳躍就必須跳，不能跳過回合。</li>'+
   '<li><b>結束與計分</b>：場上沒有任何合法跳躍時立即結束，剩餘棋子不計分。五色各 1 顆為一套得 1 分，套數＝五色中最少色的數量；套數最多者獲勝，平手比吃到的棋子總數，再平手則並列（本網頁版作法）。</li>'+
   '<li><b>小提示</b>：金圈標示目前可跳的棋子；點選棋子後，亮起的格子是合法落點。計分區中金框的顏色是你目前最缺的顏色，優先補齊成套！</li>'+
-  '<li><b>機器人難度</b>：全房共用一檔，房主在準備室設定（預設中等），快速單人測試可在首頁選。簡單＝隨機選跳、常只吃 1 顆就停；中等＝原本的連跳搜尋；困難＝深入搜尋連跳、優先補齊五色套；專家＝完整搜尋最佳連跳（含轉向與提前停），並評估走完後下一位玩家的最佳路線來卡對手。斷線託管也用同一檔難度。機器人速度可選慢／中／快（預設中）。</li>'+
+  '<li><b>機器人難度</b>：全房共用一檔，房主在準備室設定（預設中等），快速單人測試可在首頁選。簡單＝隨機選跳、常只吃 1 顆就停；中等＝原本的連跳搜尋；困難＝深入搜尋連跳、優先補齊五色套；專家＝完整搜尋最佳連跳（含轉向與提前停），並評估走完後下一位玩家的最佳路線來卡對手。斷線託管也用同一檔難度。機器人速度可選超慢（思考3倍）／慢（2倍）／中（1倍，預設）／快（0.5倍）。</li>'+
   '<li><b>連線</b>：切到其他分頁或背景處理事情不會被踢出，回到畫面會自動同步最新狀態。房主斷線或離開時，由最早加入的在線真人自動接手房主、其他人自動改連，遊戲繼續，不用重新加入。</li>'+
   '</ul></details>';}
 function bannerHtml(){
@@ -1263,7 +1264,7 @@ function renderLobby(){
        '<span class="muted">真人座位 '+(v.settings.playerCount-v.settings.botCount)+' 位</span></div>'+
        '<label class="fld">機器人難度（全房共用，含斷線託管）</label>'+
        difficultySegHtml(v.settings.botDifficulty,"uiLobbyDifficulty")+
-       '<label class="fld">機器人速度（慢／中／快）</label>'+
+       '<label class="fld">機器人速度（超慢／慢／中／快）</label>'+
        speedSegHtml(v.settings.botSpeed,"uiLobbySpeed")+
        '<button type="button" class="btn primary home-btn" onclick="sendAction({type:\'toReady\'})">下一步：全員準備</button>'+
        '<p class="note">改設定會重置全員準備狀態。把房間碼 '+esc(client.code)+' 給朋友，他們輸入名字與房間碼就能加入。</p>';
