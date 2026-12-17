@@ -270,6 +270,19 @@ body{overflow-x:clip}
 .prow{padding:8px 9px}.scorepill{padding:4px 9px;font-size:.85rem}
 .actionbar{padding:8px 12px}.phase{font-size:1.05rem}
 .card{padding:12px}}
+/* 手機版名字一律橫排：不被窄欄擠成一字一行的直式 */
+.prow .nm,.prow .meta,.player .nm,.player .meta,.result-row .nm{
+writing-mode:horizontal-tb;overflow-wrap:break-word;word-break:normal}
+.prow{min-width:0}
+.player .nm{flex:1 1 7em;min-width:0}
+@media(max-width:700px){
+/* 直式手機一位玩家占滿一列，名字與狀態橫排一行看完 */
+.players-col{grid-template-columns:1fr}
+.prow .head{flex-wrap:nowrap}
+.prow .nm{margin-top:8px;font-size:1.02rem;line-height:1.45}
+.prow .meta{line-height:1.55}}
+@media(orientation:landscape) and (max-height:560px){
+.prow .nm{font-size:.98rem;line-height:1.45}}
 </style>
 </head>
 <body>
