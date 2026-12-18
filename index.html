@@ -357,6 +357,60 @@ text-align:center;align-items:center;border-width:2px}
 .own-tile{padding:7px 2px 6px;border-radius:11px;border-width:2px;font-size:.82rem}
 .own-tile .big{font-size:1.05rem}
 .card{margin-top:10px}}
+/* ---------- 手機直式 BGA 式牌桌：頂薄玩家列／薄提示／棋盤滿寬／底收集與行動小藥丸 ---------- */
+@media(orientation:portrait) and (max-width:760px){
+.wrap{padding:4px 4px 30px}
+.topbar{padding-bottom:3px;margin-bottom:4px;gap:4px}
+.theme-toggle button{min-height:26px;padding:2px 8px;font-size:.72rem}
+.topbar .room-btn{min-height:26px;padding:2px 8px;font-size:.72rem}
+.actionbar{padding:6px 9px;border-radius:12px;margin-top:2px}
+.roomline{font-size:.7rem;gap:5px;line-height:1.4}
+.roundpill{padding:1px 7px;font-size:.72rem}.roundpill b{font-size:.85rem}
+.roomcode{font-size:.92rem;letter-spacing:.14em}
+.mini-btn{min-height:24px;padding:1px 7px;font-size:.68rem}
+.phase{display:inline;font-size:.95rem;margin-right:8px}
+.instr{display:inline;font-size:.76rem;line-height:1.45}
+.last-action{margin-top:5px;padding:5px 9px;font-size:.76rem;border-radius:10px;line-height:1.45}
+.last-action .la-tag{font-size:.68rem;padding:1px 6px;margin-right:5px}
+.table-grid{grid-template-columns:minmax(0,1fr);
+grid-template-areas:"players" "center" "actions";
+gap:5px;padding:6px;margin-top:6px;border-radius:14px}
+.players-col{grid-area:players;display:flex;flex-direction:row;gap:5px}
+.prow{flex:1 1 0;min-width:0;padding:5px 5px 6px;border-radius:10px}
+.prow.turn{outline-width:2.5px}
+.prow .head{flex-direction:row;align-items:center;gap:4px;flex-wrap:nowrap}
+.avatar{width:20px;height:20px;font-size:.68rem;border-width:1.5px}
+.scorepill{font-size:.6rem;padding:2px 5px;white-space:nowrap;border-radius:999px;line-height:1.3}
+.prow .nm{font-size:.76rem;margin-top:3px;line-height:1.3;white-space:nowrap;
+overflow:hidden;text-overflow:ellipsis}
+.prow .meta{font-size:.58rem;line-height:1.35;white-space:normal;
+overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+.prow .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:4px}
+.prow .chip{font-size:.56rem;padding:1px 0;min-height:18px;gap:1px;
+justify-content:center;white-space:nowrap;border-radius:6px}
+.prow .chip i{width:8px;height:8px}
+.center-col{grid-area:center;gap:5px}
+.bubble{font-size:.74rem;padding:4px 10px;border-radius:999px;line-height:1.4}
+.center-col .board{width:100%}
+.board{border-radius:14px}
+.actions-col{grid-area:actions;position:static;flex-direction:row;
+flex-wrap:wrap;gap:5px}
+.actions-col .bigpill{flex:1 1 auto;width:auto;flex-direction:row;gap:6px;
+padding:6px 10px;border-radius:999px;text-align:left;align-items:center;
+border-width:2px;min-height:38px}
+.actions-col .bigpill .ic{width:24px;height:24px;border-radius:8px;font-size:.78rem}
+.actions-col .bigpill .tt{font-size:.8rem;line-height:1.25}
+.actions-col .bigpill .dd{display:none}
+.actions-col .bigpill br{display:none}
+.own-mini{display:none}
+.own-zone{margin-top:6px;padding:7px 8px;border-radius:14px}
+.own-zone h2{font-size:.86rem}
+.own-zone .hint{display:none}
+.own-tiles{grid-template-columns:repeat(5,1fr);gap:5px;margin-top:6px}
+.own-tile{padding:6px 2px 5px;border-radius:10px;border-width:2px;font-size:.78rem}
+.own-tile .big{font-size:1rem}
+.card{margin-top:8px;padding:10px}
+.note-zone textarea{min-height:72px}}
 </style>
 </head>
 <body>
@@ -1419,8 +1473,8 @@ function renderGame(){
        esc((pl.name||"?").slice(0,1))+'</span>'+
      '<span class="scorepill"><b>'+pl.sets+'</b> 套 | '+pl.total+' 顆</span></div>'+
      '<div class="nm">'+esc(pl.name)+(pl.seatId===v.mySeatId?"（你）":"")+'</div>'+
-     '<div class="meta">'+status+'・'+(pl.sets>0?"已湊齊 "+pl.sets+" 套":
-       "還差 "+(5-pl.collected.filter(function(n){return n>minC;}).length)+" 色成套")+'</div>'+
+     '<div class="meta">'+status+'・'+(pl.sets>0?pl.sets+" 套":
+       "差 "+(5-pl.collected.filter(function(n){return n>minC;}).length)+" 色成套")+'</div>'+
      '<div class="chips">'+pl.collected.map(function(n,c){
        var pop=(v.lastMove&&v.lastMove.seatId===pl.seatId&&v.lastMove.color===c)?" pop":"";
        return '<button type="button" class="chip'+(n===minC?" scarce":"")+pop+
