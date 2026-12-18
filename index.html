@@ -299,6 +299,64 @@ writing-mode:horizontal-tb;overflow-wrap:break-word;word-break:normal}
 .prow .meta{line-height:1.55}}
 @media(orientation:landscape) and (max-height:560px){
 .prow .nm{font-size:.98rem;line-height:1.45}}
+/* ---------- 手機直式：縮小版電腦牌桌（左玩家／中棋盤／右行動收集／下自己收集） ---------- */
+.own-mini{display:none}
+@media(orientation:portrait) and (max-width:980px){
+.table-grid{grid-template-columns:clamp(72px,19.5vw,152px) minmax(0,1fr) clamp(64px,17vw,142px);
+gap:8px;padding:10px;margin-top:10px}
+.players-col{display:flex;flex-direction:column;order:initial;gap:8px}
+.center-col{order:initial;gap:8px}
+.actions-col{order:initial;position:sticky;top:8px;flex-direction:column;flex-wrap:nowrap;gap:8px}
+.actions-col .bigpill{flex:none}
+.center-col .board{width:100%}
+.own-mini{display:block;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;
+padding:8px 6px;box-shadow:var(--shadow);text-align:center}
+.own-mini .om-t{font-weight:900;font-size:.74rem}
+.own-mini .om-s{font-weight:900;font-size:.74rem;margin-top:5px;color:var(--accent-ink)}
+.own-mini .chips{justify-content:center;gap:3px;margin-top:5px}
+.own-mini .chip{font-size:.62rem;padding:1px 5px 1px 2px;min-height:22px}
+.own-mini .chip i{width:10px;height:10px}}
+@media(orientation:portrait) and (max-width:760px){
+.wrap{padding:6px 6px 34px}
+.topbar{padding-bottom:4px;margin-bottom:6px}
+.theme-toggle button{min-height:28px;padding:2px 9px;font-size:.76rem}
+.topbar .room-btn{min-height:28px;padding:3px 9px;font-size:.76rem}
+.actionbar{padding:8px 10px;border-radius:14px}
+.roomline{font-size:.78rem;gap:6px}
+.roundpill{padding:2px 8px;font-size:.8rem}.roundpill b{font-size:.95rem}
+.roomcode{font-size:1rem;letter-spacing:.18em}
+.phase{font-size:1.02rem;margin-top:2px}
+.instr{font-size:.84rem;line-height:1.5}
+.last-action{margin-top:7px;padding:7px 10px;font-size:.86rem;border-radius:12px}
+.last-action .la-tag{font-size:.74rem;padding:1px 7px;margin-right:6px}
+.table-grid{gap:6px;padding:8px;margin-top:8px;border-radius:16px}
+.players-col{gap:6px}.center-col{gap:6px}.actions-col{gap:6px;top:6px}
+.bubble{font-size:.78rem;padding:6px 10px;border-radius:14px;line-height:1.45}
+.prow{padding:7px 6px;border-radius:12px}
+.prow.turn{outline-width:2.5px}
+.prow .head{flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:4px}
+.avatar{width:28px;height:28px;font-size:.85rem;border-width:2px}
+.scorepill{white-space:normal;font-size:.66rem;line-height:1.35;padding:3px 6px;border-radius:10px}
+.prow .nm{font-size:.82rem;line-height:1.4;margin-top:5px}
+.prow .meta{font-size:.66rem;line-height:1.4}
+.prow .chips{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:5px}
+.prow .chip,.own-mini .chip{font-size:.6rem;padding:1px 2px;min-height:20px;gap:2px;
+justify-content:center;white-space:nowrap}
+.prow .chip i,.own-mini .chip i{width:9px;height:9px}
+.chip-nm{display:none}
+.own-mini .chips{display:grid;grid-template-columns:1fr 1fr}
+.actions-col .bigpill{flex-direction:column;gap:4px;padding:9px 4px;border-radius:18px;
+text-align:center;align-items:center;border-width:2px}
+.actions-col .bigpill .ic{width:30px;height:30px;border-radius:9px;font-size:.9rem}
+.actions-col .bigpill .tt{font-size:.74rem;line-height:1.3}
+.actions-col .bigpill .dd{display:none}
+.own-zone{margin-top:8px;padding:10px;border-radius:16px}
+.own-zone h2{font-size:.98rem}
+.own-zone .hint{font-size:.78rem;margin:5px 0 8px;line-height:1.5}
+.own-tiles{grid-template-columns:repeat(5,1fr);gap:5px}
+.own-tile{padding:7px 2px 6px;border-radius:11px;border-width:2px;font-size:.82rem}
+.own-tile .big{font-size:1.05rem}
+.card{margin-top:10px}}
 </style>
 </head>
 <body>
@@ -1367,7 +1425,7 @@ function renderGame(){
        var pop=(v.lastMove&&v.lastMove.seatId===pl.seatId&&v.lastMove.color===c)?" pop":"";
        return '<button type="button" class="chip'+(n===minC?" scarce":"")+pop+
         '" title="點看'+PIECE_COLORS[c].name+'色效果" onclick="uiChipInfo('+c+')">'+
-        '<i style="'+pieceBg(c)+'"></i>'+PIECE_COLORS[c].name+' × '+n+'</button>';}).join("")+
+        '<i style="'+pieceBg(c)+'"></i><span class="chip-nm">'+PIECE_COLORS[c].name+'</span> × '+n+'</button>';}).join("")+
      '</div></div>';});
   playersHtml+='</aside>';
   var bubble=(v.lastEvent&&(v.phase==="over"||v.turnCount<=1))?esc(v.lastEvent.text):
@@ -1400,7 +1458,16 @@ function renderGame(){
      '<span class="hole"></span>'+
      (v.board[i]>=0?'<span class="piece" style="'+pieceBg(v.board[i])+'"></span>':'')+
      '</button>';}
-  html+='</div></div></main><aside class="actions-col" aria-label="行動按鈕">'+actions+'</aside></div>';
+  var ownMini="";
+  if(me){
+    var miniMin=Math.min.apply(null,me.collected);
+    ownMini='<div class="own-mini"><div class="om-t">你的收集</div><div class="chips">'+
+     me.collected.map(function(n,c){
+       return '<button type="button" class="chip'+(n===miniMin?" scarce":"")+
+        '" title="點看'+PIECE_COLORS[c].name+'色效果" onclick="uiChipInfo('+c+')">'+
+        '<i style="'+pieceBg(c)+'"></i><span class="chip-nm">'+PIECE_COLORS[c].name+'</span> × '+n+'</button>';}).join("")+
+     '</div><div class="om-s">'+me.sets+' 套・'+me.total+' 顆</div></div>';}
+  html+='</div></div></main><aside class="actions-col" aria-label="行動按鈕">'+actions+ownMini+'</aside></div>';
   /* 底部自己計分區（大張） */
   if(me){
     var myMin=Math.min.apply(null,me.collected);
