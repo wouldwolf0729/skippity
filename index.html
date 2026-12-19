@@ -1461,7 +1461,7 @@ function renderGame(){
   actions+=bigPill("規","規則說明","五色一套得 1 分，點左邊色票看效果","uiJumpHelp()",false,false);
   var html=actionBarHtml(title,instr,"")+lastActionHtml();
   /* 左側玩家列 */
-  var playersHtml='<aside class="players-col" aria-label="玩家列表">';
+  var playersHtml='<aside class="players-col players-'+v.players.length+'" aria-label="玩家列表">';
   v.players.forEach(function(pl){
     var minC=Math.min.apply(null,pl.collected);
     var status=pl.seatId===v.turnSeatId?"跳棋中":
@@ -1734,8 +1734,22 @@ render();
 .full-rules-bottom th{background:var(--panel2,#f3f3f3);color:var(--ink,#111111)}
 @media(max-width:560px){.full-rules-bottom{width:calc(100% - 16px);padding:6px 13px 15px}.full-rules-bottom th,.full-rules-bottom td{padding:6px}}
 
-/* overlap-fix-v1 */
-@media(orientation:portrait) and (max-width:760px){.prow .head{gap:3px}.scorepill{font-size:.54rem;padding:2px 3px}}
+/* overlap-fix-v2：手機直式 4 人改 2+2 兩排，分數/套數/總顆數兩位數不溢出不重疊 */
+@media(orientation:portrait) and (max-width:760px){
+.prow .head{gap:3px;min-width:0}
+.scorepill{font-size:.54rem;padding:2px 3px;max-width:100%}
+.players-col.players-4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.players-col.players-4 .prow{flex:none;min-width:0}
+.players-col.players-4 .prow .head{flex-wrap:nowrap;min-width:0}
+.players-col.players-4 .avatar{width:22px;height:22px;flex:0 0 auto}
+.players-col.players-4 .scorepill{font-size:.68rem;padding:2px 7px;white-space:nowrap;
+max-width:100%;min-width:0}
+.players-col.players-4 .prow .nm{writing-mode:horizontal-tb;white-space:nowrap;
+overflow:hidden;text-overflow:ellipsis}
+.players-col.players-4 .prow .meta{writing-mode:horizontal-tb;overflow-wrap:break-word}
+.players-col.players-4 .prow .chips{grid-template-columns:repeat(3,minmax(0,1fr))}
+.players-col.players-4 .prow .chip{min-width:0;white-space:nowrap}
+}
 </style>
 <details class="full-rules-bottom"><summary>完整規則（點開／收合）</summary>
 <h3>人數與配件</h3><ul>
